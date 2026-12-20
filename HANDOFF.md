@@ -1,36 +1,39 @@
-# HANDOFF — Passmark v0.0.2
+# HANDOFF — Passmark v0.0.3
 
 ## Checkpoint
-- Repo: `purysho/Passmark`, `main` has v0.0.1 pushed by owner. This drop is **v0.0.2** (`Passmark-source-v0.0.2.zip`). Do not tag/publish from the workspace; owner tags.
-- Version: `package.json` = 0.0.2. Release artefacts are named from `package.json` (`Passmark-v<version>.zip`) — no hardcoded version left in ci.yml / release.yml.
-- Commands run this session (disposable Linux job): `generate-catalogue` ✓ · `typecheck` ✓ · `check:site` ✓ · `npm test` ✓ 9/9 · `validate` ✓ · `smoke` ✓ · `package` ✓ → source ZIP assertions.
-- Roadmap: see `ROADMAP.md` (v0.0.3 → v0.0.7 → v1.0.0).
+- Repo: `purysho/Passmark` — v0.0.1 and v0.0.2 pushed and CI/Pages green (owner-confirmed). This drop is **v0.0.3** (`Passmark-source-v0.0.3.zip`); owner extracts, commits, pushes, tags.
+- Version: `package.json` = 0.0.3; manifests/artefacts follow it.
+- Commands run this session (disposable Linux job): `generate-catalogue` ✓ · `typecheck` ✓ · `npm test` ✓ **25/25** · `check:site` ✓ · `validate` ✓ · `smoke` ✓ **8 workflows** · `package` ✓ → source ZIP assertions.
 
-## What changed in v0.0.2
-- `.github/workflows/pages.yml`: publishes `public/` via `actions/deploy-pages` on push to `main` (and manual dispatch). **Owner once:** repo Settings → Pages → Source = **GitHub Actions**. Site URL: `https://purysho.github.io/Passmark/` (lab: `/Passmark/lab.html`).
-- `scripts/check-site.mjs` (`npm run check:site`): fails CI if any local `href`/`src`/import is root-absolute (breaks on the `/Passmark/` project subpath) or missing; also asserts `public/core.mjs` is identical to `shared/code/core.mjs`.
-- `package.mjs` now also ships `public/` and `ROADMAP.md`; CI + release workflows read the version from `package.json` and upload the built ZIP as a workflow artefact on every run.
-- `package-lock.json` committed (zero dependencies) so `npm ci` works.
+## What changed in v0.0.3
+- `shared/code/workflows.mjs` — pure, dependency-free logic for five more workflows:
+  - **R01** `organiseResources`: Unicode-safe name sanitising, taxonomy categories with fallback, duplicate detection (sha256, else name+size; duplicates left in place), collision-safe `(2)` renaming, traversal skipped, dry-run plan + reverse `undoManifest`.
+  - **R02** `prepareLessons`: grade/unit match by id or title, mismatches and absent items go to `missing` (never fabricated), auto-match when no `required` list, copy-only.
+  - **R03** `weeklyDigest`: factual Markdown **DRAFT** grouped by class, period filter, malformed rows warned, follow-ups counted.
+  - **R07** `substitutePack`: copy-only file list, missing resources listed, sensitive notes **excluded by default** (only counts reported); included only with explicit `authoriseSensitive`.
+  - **R12** `weeklyChecklist`: IANA timezone with DST (`zonedToUtc`, `tzOffsetMinutes`), local due formatting, overdue/window flags, duplicate-prevention by id (or title+due), dependency topological order with `UNKNOWN_DEPENDENCY`/`DEPENDENCY_CYCLE` warnings.
+- Tests: `tests/unit/workflows.test.js` (+16) covering normal, empty, malformed, duplicate and failure cases per workflow.
+- Fixtures/expected regenerated for R01/R02/R03/R07/R12; `scripts/smoke.mjs` now asserts all 8 implemented workflows semantically against `fixtures/expected`.
+- New `public/lab-workflows.html` (dropdown of the 5 workflows, editable fixture JSON, R07 authorise checkbox); `check-site` now guards `public/workflows.mjs` sync too.
+- Manifests: `logic: shared/code/workflows.mjs#<fn>` and `g2FixtureTested: true` for the 8; `version` follows `package.json`.
 
 ## Gates (technical doc §7)
 | Gate | State |
 |---|---|
-| G0 licences/secrets/threat model | PARTIAL — SECURITY.md, THIRD_PARTY_NOTICES.md; SPDX inventory + secret scan still to add (v0.0.6) |
-| G1 import inactive into clean pinned n8n | PENDING — needs a real instance run |
-| G2 fixtures per workflow | PARTIAL — R04/R05/R06 logic tested; other 12 are scaffolds (v0.0.3/v0.0.4) |
+| G0 licences/secrets/threat model | PARTIAL — docs in place; SPDX inventory + secret scan planned v0.0.6 |
+| G1 import inactive into clean pinned n8n | PENDING — needs real instance (v0.0.5) |
+| G2 fixtures per workflow | **8/15 at logic level** (R01–R07, R12) — normal/empty/malformed/duplicate/failure; remaining 7 are scaffolds (v0.0.4) |
 | G3 error/retry/timeout/approval/schedule runtime | PENDING (v0.0.5) |
-| G4 security cases | PARTIAL — CSV formula guard, traversal, filename guards unit-tested |
+| G4 security cases | PARTIAL — CSV formula guard, traversal/filename guards, sensitive-note exclusion, dependency-cycle warnings |
 | G5 clean install + teacher walkthrough | PENDING (v0.0.7) |
-| G6 release archive/checksums/catalogue | PARTIAL — package + SHA256SUMS + archive assertions working; Playwright e2e pending (v0.0.7) |
+| G6 release archive/checksums/catalogue | PARTIAL — Playwright e2e pending (v0.0.7) |
 
-## Honest limits (unchanged)
-- Exports are structurally validated, **not yet imported into real n8n**.
-- 12/15 workflow transforms are Code-node stubs.
-- Docker images are version-pinned, **digests still TODO**.
-- Pages site is static ES modules; no Playwright e2e yet — `check:site` is the current guard.
+## Honest limits
+- Logic is tested in Node/browser; n8n exports are still scaffolds (Code-node stubs) until v0.0.5 — do not claim n8n-verified behaviour.
+- R03 draft is copied from supplied notes only; no inference, no AI.
+- Docker image digests still TODO.
 
 ## Next action (owner)
-1. Extract `Passmark-source-v0.0.2.zip` over local repo, commit, push `main` (GitHub Desktop).
-2. Settings → Pages → Source: **GitHub Actions**; after the Pages run, open `https://purysho.github.io/Passmark/` and the Lab.
-3. Check CI + Pages runs are green; paste any failure log.
-4. Then work `ROADMAP.md` v0.0.3 (R01–R03/R07/R12 logic) — or tag `v0.0.2` if you want the Release artefact published.
+1. Extract `Passmark-source-v0.0.3.zip` over local repo → commit → push `main`; confirm CI + Pages green (Workflow lab at `/Passmark/lab-workflows.html`).
+2. Optional: tag `v0.0.3` to publish the Release artefact.
+3. Next drop v0.0.4: R08–R11, R13–R15 logic + tests (G2 15/15).

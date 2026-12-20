@@ -1,6 +1,34 @@
 {
-  "payload": {
-    "artifactId": "fixture-r07"
+  "plan": {
+    "class_id": "7A",
+    "date": "2026-10-12",
+    "lessons": [
+      {
+        "period": "P1",
+        "title": "Fractions",
+        "resources": [
+          "ws-fractions",
+          "missing-resource"
+        ],
+        "notes": "Starter on the board",
+        "sensitiveNotes": [
+          "SEN: pupil X reads with support"
+        ]
+      }
+    ],
+    "routines": [
+      "Register at the door"
+    ],
+    "checklist": [
+      "Print worksheet"
+    ]
   },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "resourceIndex": [
+    {
+      "id": "ws-fractions",
+      "title": "Fractions worksheet",
+      "type": "worksheet",
+      "path": "resources/maths/fractions/ws.pdf"
+    }
+  ]
 }

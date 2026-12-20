@@ -1,12 +1,16 @@
 # Changelog
 
+## 0.0.3 — 2026-12-20
+- **Implemented logic** (pure, tested, `shared/code/workflows.mjs`): R01 resource organiser (sanitise, dedupe by sha256/name+size, collision-safe move plan, undo manifest, traversal skipped), R02 lesson preparation (grade/unit match, missing listed never invented, copy-only), R03 weekly digest (factual Markdown DRAFT, period filter), R07 substitute pack (sensitive notes excluded unless explicitly authorised; counts only), R12 weekly preparation (IANA/DST-aware deadlines, local formatting, duplicate prevention, dependency order with cycles/unknowns reported).
+- 16 new unit tests (fixture classes: normal, empty, malformed, duplicate, failure) — **25/25 pass**; new `npm run smoke` asserts all 8 implemented workflows against `fixtures/expected/*` semantically.
+- New `public/lab-workflows.html` browser lab for the five workflows; `check-site` now also asserts `public/workflows.mjs` matches the tested source.
+- Fixtures/expected regenerated for R01/R02/R03/R07/R12; manifests carry `logic` + `g2FixtureTested`, version follows `package.json`.
+
 ## 0.0.2 — 2026-12-20
-- GitHub Pages deployment (`pages.yml`) for `public/` + `scripts/check-site.mjs` subpath/reference guard (`npm run check:site`).
-- Version-driven release artefacts (`Passmark-v<version>.zip`); release workflow uploads the ZIP as a workflow artefact; no hardcoded version in workflows.
-- `ROADMAP.md`; release archive now includes `public/` and `ROADMAP.md`; `package-lock.json` (zero deps) so `npm ci` works.
+- GitHub Pages deployment (`pages.yml`) + `scripts/check-site.mjs` subpath guard; version-driven release artefacts; `ROADMAP.md`; `package-lock.json`.
 
 ## 0.0.1 — 2026-12-20
-- Initial public push: 15 workflow directories (generated), R05→R06→R04 pure core + 9 unit tests + smoke, validate/package scripts, Docker loopback demo, bilingual quickstarts, CI + tag-only release workflow.
+- Initial public push: 15 workflow directories, R05→R06→R04 core + tests, validate/package scripts, Docker loopback demo, bilingual quickstarts, CI + tag-only release workflow.
 
-## 1.0.0-preview (superseded by 0.0.x preview versioning)
-- First workspace build, renamed from Relay to Passmark.
+## 1.0.0-preview (superseded)
+- First workspace build (renamed Relay → Passmark).

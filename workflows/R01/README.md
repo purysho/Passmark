@@ -9,6 +9,7 @@ Sort a file inventory into a taxonomy, sanitise names, detect duplicates and pro
 - **Outputs:** dry-run move plan + undo manifest
 - **Approval/recovery:** moves. Dry-run first; external effects: scoped file moves after approval.
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/workflows.mjs` → `organiseResources`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

@@ -1,4 +1,11 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "dryRun": true,
+  "moves": 2,
+  "duplicates": 1,
+  "skipped": 1,
+  "undoMoves": 2,
+  "to": [
+    "/resources/documents/Fractions Worksheet!.pdf",
+    "/resources/slides/Week 3 plan.pptx"
+  ]
 }

@@ -1,4 +1,7 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "folders": 1,
+  "files": 1,
+  "missing": 1,
+  "missingReason": "NOT_IN_INDEX",
+  "copyOnly": true
 }

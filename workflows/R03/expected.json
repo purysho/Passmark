@@ -1,5 +1,7 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": [],
-  "note": "Semantic expectation; external effects mocked in tests."
+  "status": "draft",
+  "lessons": 3,
+  "classes": 2,
+  "followUps": 1,
+  "draftStartsWith": "# Weekly digest"
 }

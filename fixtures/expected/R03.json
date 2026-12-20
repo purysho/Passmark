@@ -1,4 +1,7 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "status": "draft",
+  "lessons": 3,
+  "classes": 2,
+  "followUps": 1,
+  "draftStartsWith": "# Weekly digest"
 }

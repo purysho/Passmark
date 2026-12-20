@@ -1,0 +1,70 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passmark workflow lab — R01, R02, R03, R07, R12</title><meta name="description" content="Try Passmark's R01 resource organiser, R02 lesson preparation, R03 weekly digest, R07 substitute pack and R12 weekly checklist on synthetic data, entirely in your browser.">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f6f5fb;color:#1c1830;line-height:1.55}
+header,main{max-width:980px;margin:auto;padding:20px}
+h1{font-size:2rem}code{background:#e9e6fa;padding:.1em .35em;border-radius:6px}
+.step{background:#fff;border:2px solid #222;border-radius:14px;padding:18px;margin:18px 0;box-shadow:5px 5px 0 #222}
+textarea{width:100%;min-height:210px;font-family:ui-monospace,monospace}
+button{background:#6c4cf1;color:#fff;border:2px solid #222;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+pre{background:#17142b;color:#e8e4ff;padding:14px;border-radius:10px;overflow:auto;white-space:pre-wrap}
+.bad{color:#b00020;font-weight:700}.pill{display:inline-block;border:2px solid #222;border-radius:999px;padding:2px 10px;background:#ffe9a8;font-weight:700}
+label{font-weight:700}select{padding:8px;border-radius:8px;border:2px solid #222;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+</style></head><body>
+<header><p><a href="index.html">← Passmark home</a> · <a href="lab.html">R05→R06→R04 lab</a></p>
+<h1>Passmark workflow lab</h1>
+<p>Runs the same pure logic as <code>shared/code/workflows.mjs</code> in your browser on <strong>synthetic data</strong>. Nothing leaves this page. Every result is a <span class="pill">PLAN / DRAFT</span> — no file is moved, no message is sent.</p></header>
+<main>
+<section class="step" aria-labelledby="pick"><h2 id="pick">Pick a workflow</h2>
+<div class="row">
+<label for="wf">Workflow</label>
+<select id="wf">
+<option value="R01">R01 Resource organiser — sanitise, dedupe, move plan + undo</option>
+<option value="R02">R02 Lesson preparation — match grade/unit, list missing</option>
+<option value="R03">R03 Weekly digest — factual Markdown draft</option>
+<option value="R07">R07 Substitute pack — exclude sensitive notes by default</option>
+<option value="R12">R12 Weekly preparation — DST-aware checklist + dependencies</option>
+</select>
+</div>
+<div class="row"><label for="fixture">Fixture JSON (edit it — try duplicates, blanks, missing resources)</label></div>
+<textarea id="fixture" spellcheck="false"></textarea>
+<div class="row"><button id="run" type="button">Run workflow</button>
+<label id="sensWrap" hidden><input id="sens" type="checkbox"> R07: I explicitly authorise including sensitive notes</label></div>
+<div id="out" aria-live="polite"></div></section>
+<section class="step"><h2>Guarantees</h2><ul>
+<li>R01 is a dry-run plan by default; duplicates stay where they are and <code>undoManifest</code> reverses every move. Path traversal is skipped, never followed.</li>
+<li>R02 lists missing resources as missing — it never invents a resource.</li>
+<li>R03 output is a DRAFT built only from the log text supplied; no inference is added.</li>
+<li>R07 excludes sensitive notes unless you tick the explicit authorisation box, and then reports only counts (not contents).</li>
+<li>R12 interprets local times in the fixture's IANA timezone with real DST rules; duplicate tasks are dropped and reported; unknown dependencies and cycles are flagged.</li></ul>
+<p><a href="index.html">← Back to catalogue</a> · Full collection: <code>workflows/R01…R15/</code> in the repo.</p></section>
+</main>
+<script type="module">
+import {organiseResources,prepareLessons,weeklyDigest,substitutePack,weeklyChecklist} from "./workflows.mjs";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FIXTURES={
+ R01:{root:"/resources",inventory:[{name:"Fractions Worksheet!.pdf",path:"/incoming/Fractions Worksheet!.pdf",size:1200},{name:"fractions worksheet!.PDF",path:"/inbox/fractions worksheet!.PDF",size:1200},{name:"Week 3 plan.pptx",path:"/incoming/Week 3 plan.pptx",size:8000},{name:"../../secret.txt",path:"/incoming/../../secret.txt",size:10}],taxonomy:{categories:{documents:["pdf","docx"],slides:["pptx"]},fallback:"unsorted"}},
+ R02:{timetable:[{class_id:"7A",grade:"7",unit:"fractions",required:["ws-fractions","missing-video"]},{class_id:"8B",grade:"8",unit:"fractions",required:["ws-fractions"]}],resourceIndex:[{id:"ws-fractions",title:"Fractions worksheet",grade:"7",unit:"fractions",type:"worksheet",path:"resources/maths/fractions/ws.pdf"}]},
+ R03:{logs:[{class_id:"7A",date:"2026-10-05",topic:"Fractions",notes:"Add unlike denominators",completed:true,followUp:"Re-teach 3 pupils"},{class_id:"7A",date:"2026-10-07",topic:"Decimals",notes:"Intro to tenths",completed:true},{class_id:"7B",date:"2026-10-06",topic:"Perimeter",notes:"Measured the playground",completed:false}],weekStart:"2026-10-05"},
+ R07:{plan:{class_id:"7A",date:"2026-10-12",lessons:[{period:"P1",title:"Fractions",resources:["ws-fractions","missing-resource"],notes:"Starter on the board",sensitiveNotes:["SEN: pupil X reads with support"]}],routines:["Register at the door"],checklist:["Print worksheet"]},resourceIndex:[{id:"ws-fractions",title:"Fractions worksheet",type:"worksheet",path:"resources/maths/fractions/ws.pdf"}]},
+ R12:{timeZone:"Europe/London",asOf:"2026-03-27T13:00:00Z",timetable:[{class_id:"7A",title:"Fractions quiz",startsAt:"2026-03-30T09:00",dependsOn:["print"]}],tasks:[{id:"print",title:"Print worksheets",due:"2026-03-29T15:00"},{id:"print",title:"Print worksheets (duplicate)",due:"2026-03-29T15:00"}]}
+};
+const load=()=>{$("fixture").value=JSON.stringify(FIXTURES[$("wf").value],null,2);$("sensWrap").hidden=$("wf").value!=="R07";$("out").innerHTML="";};
+$("wf").addEventListener("change",load);load();
+$("run").addEventListener("click",()=>{
+  let data; try{data=JSON.parse($("fixture").value);}catch(e){$("out").innerHTML=`<p class="bad">Malformed JSON: ${esc(e.message)}</p>`;return;}
+  const wf=$("wf").value; let out;
+  try{
+    if(wf==="R01")out=organiseResources(data);
+    else if(wf==="R02")out=prepareLessons(data);
+    else if(wf==="R03")out=weeklyDigest(data);
+    else if(wf==="R07")out=substitutePack(data,{authoriseSensitive:$("sens").checked});
+    else out=weeklyChecklist(data,{timeZone:data.timeZone,now:data.asOf?new Date(data.asOf):new Date()});
+  }catch(e){$("out").innerHTML=`<p class="bad">Failure: ${esc(e.message)}</p>`;return;}
+  const draft=out.draft?`<h3>Draft</h3><pre>${esc(out.draft)}</pre>`:"";
+  $("out").innerHTML=`<h3>Result — ${esc(wf)}</h3><pre>${esc(JSON.stringify(out,null,2))}</pre>${draft}`;
+});
+</script></body></html>

@@ -1,4 +1,8 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "files": 1,
+  "missing": 1,
+  "excludedSensitiveNotes": 1,
+  "sensitiveIncluded": false,
+  "mustNotContain": "pupil X",
+  "copyOnly": true
 }

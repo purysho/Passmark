@@ -9,6 +9,7 @@ Aggregate factual lesson logs into a Markdown weekly digest draft.
 - **Outputs:** Markdown draft
 - **Approval/recovery:** review-before-share. Dry-run first; external effects: none (draft only).
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/workflows.mjs` → `weeklyDigest`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

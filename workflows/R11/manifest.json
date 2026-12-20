@@ -1,7 +1,7 @@
 {
   "id": "R11",
   "name": "Resource distributor",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "trigger": "manual",
   "approval": "audience+payload-hash",
   "sensitivity": "internal",
@@ -14,5 +14,6 @@
   "minimumN8nVersion": "PIN_BEFORE_RELEASE",
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
-  "idempotencyKey": "source-revision:operation"
+  "idempotencyKey": "source-revision:operation",
+  "g2FixtureTested": false
 }

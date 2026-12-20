@@ -1,6 +1,23 @@
 {
-  "payload": {
-    "artifactId": "fixture-r02"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "timetable": [
+    {
+      "class_id": "7A",
+      "grade": "7",
+      "unit": "fractions",
+      "required": [
+        "ws-fractions",
+        "missing-video"
+      ]
+    }
+  ],
+  "resourceIndex": [
+    {
+      "id": "ws-fractions",
+      "title": "Fractions worksheet",
+      "grade": "7",
+      "unit": "fractions",
+      "type": "worksheet",
+      "path": "resources/maths/fractions/ws.pdf"
+    }
+  ]
 }

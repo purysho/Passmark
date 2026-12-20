@@ -1,5 +1,8 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": [],
-  "note": "Semantic expectation; external effects mocked in tests."
+  "files": 1,
+  "missing": 1,
+  "excludedSensitiveNotes": 1,
+  "sensitiveIncluded": false,
+  "mustNotContain": "pupil X",
+  "copyOnly": true
 }

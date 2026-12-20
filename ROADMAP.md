@@ -2,15 +2,15 @@
 
 Versioning: **v0.0.x previews** until gates G1–G5 have recorded evidence, then **v1.0.0** (technical doc §7/§8). Each drop is a clean source ZIP; the owner extracts, pushes `main`, CI is the authority.
 
-## v0.0.2 — “It runs on Pages” (this drop)
+## v0.0.3 — “Five workflows actually work” (this drop)
+- `shared/code/workflows.mjs`: R01 organiser (dedupe, collision-safe rename, undo manifest), R02 lesson matching, R03 Markdown digest, R07 substitute pack (sensitivity gate), R12 DST-aware checklist (dependencies, duplicates).
+- 16 new unit tests (25 total) + fixture-level smoke for 8 workflows; `public/lab-workflows.html`; `check-site` sync-guards both logic copies.
+- Gate progress: G2 at 8/15 (logic level).
+
+## v0.0.2 — “It runs on Pages”
 - GitHub Pages workflow (`pages.yml`) publishing `public/` + `scripts/check-site.mjs` subpath guard.
 - `npm run check:site` in CI; version surfaced from `package.json` (release artefacts no longer hardcode a version).
 - `ROADMAP.md` (this file), CHANGELOG/HANDOFF refreshed.
-
-## v0.0.3 — Core logic for R01–R03, R07, R12
-- Pure functions in `shared/code/` for: R01 name sanitising + duplicate detection + move plan + undo manifest; R02 timetable↔resource matcher (missing listed, never invented); R03 Markdown digest; R07 substitute pack with sensitivity gate; R12 checklist with IANA timezone + duplicate prevention.
-- Unit tests per workflow incl. empty/malformed/duplicate fixtures; lab tabs or `lab-workflows.html` to try them.
-- Gate progress: G2 for 8/15.
 
 ## v0.0.4 — Core logic for R08–R11, R13–R15
 - R08 roster join by stable ID; R09 checksum + restore-sample verify; R10 objective mapping (unmatched → review queue); R11 audience + payload-hash approval; R13 webhook signature/replay-window/redaction/rate limit; R14 preview/conflict list, no deletes; R15 aggregate duration report (no individual ranking — enforced by test).

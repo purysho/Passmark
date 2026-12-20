@@ -1,7 +1,7 @@
 {
   "id": "R01",
   "name": "Resource organiser",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "trigger": "manual",
   "approval": "moves",
   "sensitivity": "internal",
@@ -14,5 +14,7 @@
   "minimumN8nVersion": "PIN_BEFORE_RELEASE",
   "dryRunByDefault": true,
   "rollback": "undo manifest",
-  "idempotencyKey": "source-revision:operation"
+  "idempotencyKey": "source-revision:operation",
+  "logic": "shared/code/workflows.mjs#organiseResources",
+  "g2FixtureTested": true
 }

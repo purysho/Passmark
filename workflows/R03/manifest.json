@@ -1,7 +1,7 @@
 {
   "id": "R03",
   "name": "Weekly digest",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "trigger": "weekly",
   "approval": "review-before-share",
   "sensitivity": "internal",
@@ -14,5 +14,7 @@
   "minimumN8nVersion": "PIN_BEFORE_RELEASE",
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
-  "idempotencyKey": "source-revision:operation"
+  "idempotencyKey": "source-revision:operation",
+  "logic": "shared/code/workflows.mjs#weeklyDigest",
+  "g2FixtureTested": true
 }

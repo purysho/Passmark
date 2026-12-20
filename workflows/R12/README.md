@@ -9,6 +9,7 @@ Timezone-aware weekly checklist with deadlines, dependencies and duplicate preve
 - **Outputs:** checklist
 - **Approval/recovery:** none (checklist). Dry-run first; external effects: none (checklist).
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/workflows.mjs` → `weeklyChecklist`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

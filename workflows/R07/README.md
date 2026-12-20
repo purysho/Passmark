@@ -9,6 +9,7 @@ Copy lesson files, routines and checklist for a substitute; sensitive notes excl
 - **Outputs:** substitute pack
 - **Approval/recovery:** sensitivity-gate. Dry-run first; external effects: copy-only pack.
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/workflows.mjs` → `substitutePack`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

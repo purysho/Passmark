@@ -18,9 +18,10 @@ for(const f of files){
     if(!existsSync(target)) bad(`${f}: missing reference "${r}"`);
   }
 }
-// index.html must not point at a missing icon/manifest; and lab must import the copied core
-if(!existsSync(join(root,"core.mjs"))) bad("public/core.mjs missing (copy of shared/code/core.mjs)");
-const shared=readFileSync("shared/code/core.mjs","utf8"), pub=readFileSync(join(root,"core.mjs"),"utf8");
-if(shared!==pub) bad("public/core.mjs is out of sync with shared/code/core.mjs — re-copy it");
+// The site imports copies of the shared logic; they must be byte-identical to the tested source.
+for(const f of ["core.mjs","workflows.mjs"]){
+  if(!existsSync(join(root,f))) bad(`public/${f} missing (copy of shared/code/${f})`);
+  else if(readFileSync(`shared/code/${f}`,"utf8")!==readFileSync(join(root,f),"utf8")) bad(`public/${f} is out of sync with shared/code/${f} — re-copy it`);
+}
 console.log(fail?`${fail} site reference problem(s)`:`✓ check-site: ${files.length} files, all references relative and present — Pages /Passmark/ subpath safe`);
 process.exit(fail?1:0);

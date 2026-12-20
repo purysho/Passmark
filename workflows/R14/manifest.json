@@ -1,7 +1,7 @@
 {
   "id": "R14",
   "name": "Calendar sync",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "trigger": "manual/scheduled",
   "approval": "approve-writes",
   "sensitivity": "internal",
@@ -14,5 +14,6 @@
   "minimumN8nVersion": "PIN_BEFORE_RELEASE",
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
-  "idempotencyKey": "source-revision:operation"
+  "idempotencyKey": "source-revision:operation",
+  "g2FixtureTested": false
 }

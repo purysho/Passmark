@@ -9,6 +9,7 @@ Match timetable grade/unit to the resource index and assemble a copy-only lesson
 - **Outputs:** assembled folder + missing-resource list
 - **Approval/recovery:** copy-only. Dry-run first; external effects: copy-only folder assembly.
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/workflows.mjs` → `prepareLessons`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

@@ -1,4 +1,13 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "asOf": "2026-03-27T09:00:00Z",
+  "items": 2,
+  "duplicates": 1,
+  "withinWindow": 2,
+  "overdue": 0,
+  "order": [
+    "print",
+    "lesson:7A:2026-03-30T09:00"
+  ],
+  "lessonDueUtc": "2026-03-30T08:00:00.000Z",
+  "lessonDueLocal": "2026-03-30 09:00"
 }

@@ -1,5 +1,37 @@
 {
-  "payload": {
-    "artifactId": "fixture-r01"
+  "root": "/resources",
+  "inventory": [
+    {
+      "name": "Fractions Worksheet!.pdf",
+      "path": "/incoming/Fractions Worksheet!.pdf",
+      "size": 1200
+    },
+    {
+      "name": "fractions worksheet!.PDF",
+      "path": "/inbox/fractions worksheet!.PDF",
+      "size": 1200
+    },
+    {
+      "name": "Week 3 plan.pptx",
+      "path": "/incoming/Week 3 plan.pptx",
+      "size": 8000
+    },
+    {
+      "name": "../../secret.txt",
+      "path": "/incoming/../../secret.txt",
+      "size": 10
+    }
+  ],
+  "taxonomy": {
+    "categories": {
+      "documents": [
+        "pdf",
+        "docx"
+      ],
+      "slides": [
+        "pptx"
+      ]
+    },
+    "fallback": "unsorted"
   }
 }

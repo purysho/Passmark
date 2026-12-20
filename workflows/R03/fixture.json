@@ -1,6 +1,27 @@
 {
-  "payload": {
-    "artifactId": "fixture-r03"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "logs": [
+    {
+      "class_id": "7A",
+      "date": "2026-10-05",
+      "topic": "Fractions",
+      "notes": "Add unlike denominators",
+      "completed": true,
+      "followUp": "Re-teach 3 pupils"
+    },
+    {
+      "class_id": "7A",
+      "date": "2026-10-07",
+      "topic": "Decimals",
+      "notes": "Intro to tenths",
+      "completed": true
+    },
+    {
+      "class_id": "7B",
+      "date": "2026-10-06",
+      "topic": "Perimeter",
+      "notes": "Measured the playground",
+      "completed": false
+    }
+  ],
+  "weekStart": "2026-10-05"
 }

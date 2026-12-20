@@ -1,6 +1,25 @@
 {
-  "payload": {
-    "artifactId": "fixture-r12"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "timeZone": "Europe/London",
+  "timetable": [
+    {
+      "class_id": "7A",
+      "title": "Fractions quiz",
+      "startsAt": "2026-03-30T09:00",
+      "dependsOn": [
+        "print"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "print",
+      "title": "Print worksheets",
+      "due": "2026-03-29T15:00"
+    },
+    {
+      "id": "print",
+      "title": "Print worksheets (duplicate)",
+      "due": "2026-03-29T15:00"
+    }
+  ]
 }

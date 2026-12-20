@@ -1,7 +1,10 @@
 // Generates all 15 workflow directories + shared schemas/fixtures from one catalogue.
 // Run: node scripts/generate-catalogue.mjs  (idempotent; no credentials, synthetic data only)
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+const PKG_VERSION = JSON.parse(readFileSync("package.json", "utf8")).version;
+// Workflows whose pure logic is implemented + unit-tested in shared/code/workflows.mjs
+const logic = { R01: "organiseResources", R02: "prepareLessons", R03: "weeklyDigest", R07: "substitutePack", R12: "weeklyChecklist" };
 
 const W = [
  // id, name, trigger, approval, sensitivity, externalEffects, timeoutS, blurb, inputs, outputs
@@ -32,11 +35,29 @@ const fixtures={
  R05:{rows:[{student_id:"SYN-001",assessment_id:"QUIZ-1",score:8,max_score:10,assessed_at:"2026-10-05T09:00:00Z"},{student_id:"SYN-001",assessment_id:"QUIZ-1",score:9,max_score:10,assessed_at:"2026-11-02T09:00:00Z"},{student_id:"SYN-002",assessment_id:"QUIZ-1",score:12,max_score:10,assessed_at:"2026-10-05T09:00:00Z"},{student_id:"",assessment_id:"QUIZ-1",score:5,max_score:10,assessed_at:"2026-10-05T09:00:00Z"}]},
  R06:{rows:[{student_id:"SYN-001",assessment_id:"QUIZ-1",score:8,max_score:10,assessed_at:"2026-10-05T09:00:00Z"},{student_id:"SYN-001",assessment_id:"QUIZ-1",score:9,max_score:10,assessed_at:"2026-11-02T09:00:00Z"}]},
  R04:{observations:[{student_alias:"SYN-001",observation:"Completed fractions worksheet with support.",approved:true},{student_alias:"SYN-002",observation:"Unreviewed inference — must be excluded.",approved:false}],locale:"en-GB"},
+ R01:{root:"/resources",inventory:[
+   {name:"Fractions Worksheet!.pdf",path:"/incoming/Fractions Worksheet!.pdf",size:1200},
+   {name:"fractions worksheet!.PDF",path:"/inbox/fractions worksheet!.PDF",size:1200},
+   {name:"Week 3 plan.pptx",path:"/incoming/Week 3 plan.pptx",size:8000},
+   {name:"../../secret.txt",path:"/incoming/../../secret.txt",size:10}],
+  taxonomy:{categories:{documents:["pdf","docx"],slides:["pptx"]},fallback:"unsorted"}},
+ R02:{timetable:[{class_id:"7A",grade:"7",unit:"fractions",required:["ws-fractions","missing-video"]}],
+  resourceIndex:[{id:"ws-fractions",title:"Fractions worksheet",grade:"7",unit:"fractions",type:"worksheet",path:"resources/maths/fractions/ws.pdf"}]},
+ R03:{logs:[{class_id:"7A",date:"2026-10-05",topic:"Fractions",notes:"Add unlike denominators",completed:true,followUp:"Re-teach 3 pupils"},{class_id:"7A",date:"2026-10-07",topic:"Decimals",notes:"Intro to tenths",completed:true},{class_id:"7B",date:"2026-10-06",topic:"Perimeter",notes:"Measured the playground",completed:false}],weekStart:"2026-10-05"},
+ R07:{plan:{class_id:"7A",date:"2026-10-12",lessons:[{period:"P1",title:"Fractions",resources:["ws-fractions","missing-resource"],notes:"Starter on the board",sensitiveNotes:["SEN: pupil X reads with support"]}],routines:["Register at the door"],checklist:["Print worksheet"]},
+  resourceIndex:[{id:"ws-fractions",title:"Fractions worksheet",type:"worksheet",path:"resources/maths/fractions/ws.pdf"}]},
+ R12:{timeZone:"Europe/London",timetable:[{class_id:"7A",title:"Fractions quiz",startsAt:"2026-03-30T09:00",dependsOn:["print"]}],
+  tasks:[{id:"print",title:"Print worksheets",due:"2026-03-29T15:00"},{id:"print",title:"Print worksheets (duplicate)",due:"2026-03-29T15:00"}]},
 };
 const expected={
  R05:{valid:2,invalid:[{row:2,code:"SCORE_OUT_OF_RANGE"},{row:3,code:"BLANK_ID"}]},
  R06:{deltas:[{student_id:"SYN-001",assessment_id:"QUIZ-1",deltaPercentagePoints:10,method:"(score/max)*100 difference; same assessment",n:2,missing:0}]},
  R04:{drafts:1,excludedUnapproved:1,note:"No send occurs."},
+ R01:{dryRun:true,moves:2,duplicates:1,skipped:1,undoMoves:2,to:["/resources/documents/Fractions Worksheet!.pdf","/resources/slides/Week 3 plan.pptx"]},
+ R02:{folders:1,files:1,missing:1,missingReason:"NOT_IN_INDEX",copyOnly:true},
+ R03:{status:"draft",lessons:3,classes:2,followUps:1,draftStartsWith:"# Weekly digest"},
+ R07:{files:1,missing:1,excludedSensitiveNotes:1,sensitiveIncluded:false,mustNotContain:"pupil X",copyOnly:true},
+ R12:{asOf:"2026-03-27T09:00:00Z",items:2,duplicates:1,withinWindow:2,overdue:0,order:["print","lesson:7A:2026-03-30T09:00"],lessonDueUtc:"2026-03-30T08:00:00.000Z",lessonDueLocal:"2026-03-30 09:00"},
 };
 function exp(id,name,trigger){
  return {name:`Passmark ${id} — ${name}`,nodes:[
@@ -55,9 +76,9 @@ for(const [id,name,trigger,approval,sens,ext,timeout,blurb,inputs,outputs] of W)
  write(`${dir}/output.schema.json`, schema(`${id} output`,{runId:{type:"string"},status:{type:"string",enum:["succeeded","failed","awaiting_approval","rejected","uncertain"]},warnings:{type:"array",items:{type:"string"}},artifactIds:{type:"array",items:{type:"string"}},effectReceipts:{type:"array"},errorCode:{type:["string","null"]}},["runId","status","warnings","artifactIds","effectReceipts","errorCode"]));
  write(`${dir}/fixture.json`, fixtures[id]||{payload:{artifactId:`fixture-${id.toLowerCase()}`},note:"Synthetic. Replace with your export; never commit real school data."});
  write(`${dir}/expected.json`, expected[id]||{status:"awaiting_approval",effectReceipts:[],note:"Semantic expectation; external effects mocked in tests."});
- write(`${dir}/manifest.json`,{id,name,version:"1.0.0",trigger,approval,sensitivity:sens,externalEffects:ext,timeoutSeconds:timeout,maxRetries:3,httpTimeoutSeconds:30,credentials:[],dependencies:[],minimumN8nVersion:"PIN_BEFORE_RELEASE",dryRunByDefault:true,rollback:id==="R01"?"undo manifest":"no destructive effects by default; replay from checkpoint",idempotencyKey:"source-revision:operation"});
+ write(`${dir}/manifest.json`,{id,name,version:PKG_VERSION,trigger,approval,sensitivity:sens,externalEffects:ext,timeoutSeconds:timeout,maxRetries:3,httpTimeoutSeconds:30,credentials:[],dependencies:[],minimumN8nVersion:"PIN_BEFORE_RELEASE",dryRunByDefault:true,rollback:id==="R01"?"undo manifest":"no destructive effects by default; replay from checkpoint",idempotencyKey:"source-revision:operation",...(logic[id]?{logic:`shared/code/workflows.mjs#${logic[id]}`,g2FixtureTested:true}:{g2FixtureTested:false})});
  write(`${dir}/export.json`, exp(id,name,trigger));
- write(`${dir}/README.md`, `# ${id} — ${name}\n\n${blurb}\n\n**What it saves:** the repetitive step around this job; judgement stays with the teacher.\n\n- **Trigger:** ${trigger}\n- **Inputs:** ${inputs}\n- **Outputs:** ${outputs}\n- **Approval/recovery:** ${approval}. Dry-run first; external effects: ${ext}.\n- **Sensitivity:** ${sens}. Synthetic fixture only in this repo.\n\n## 5-minute synthetic example\n\n1. Import \`export.json\` into your n8n — it arrives **inactive**.\n2. Open \`fixture.json\`, run manually with dry-run on.\n3. Compare with \`expected.json\` (semantic match, not byte match).\n\n## Credentials & scopes\n\nNone bundled. If your instance needs a destination, add your own least-privilege credential in n8n's store; exports contain no keys.\n\n## Failure recovery\n\nShared error workflow receives sanitised metadata only (no names/raw rows). Fix input, replay from validated checkpoint. Uncertain external outcomes are reported \`uncertain\`, never \`succeeded\`.\n\n## Uninstall\n\nDeactivate, delete the workflow in n8n, delete retained artefacts per your policy. See SECURITY.md.\n`);
+ write(`${dir}/README.md`, `# ${id} — ${name}\n\n${blurb}\n\n**What it saves:** the repetitive step around this job; judgement stays with the teacher.\n\n- **Trigger:** ${trigger}\n- **Inputs:** ${inputs}\n- **Outputs:** ${outputs}\n- **Approval/recovery:** ${approval}. Dry-run first; external effects: ${ext}.\n- **Sensitivity:** ${sens}. Synthetic fixture only in this repo.\n${logic[id] ? "- **Logic:** implemented and unit-tested in \`shared/code/workflows.mjs\` → \`" + logic[id] + "\`; try it in \`public/lab-workflows.html\`.\n" : ""}\n## 5-minute synthetic example\n\n1. Import \`export.json\` into your n8n — it arrives **inactive**.\n2. Open \`fixture.json\`, run manually with dry-run on.\n3. Compare with \`expected.json\` (semantic match, not byte match).\n\n## Credentials & scopes\n\nNone bundled. If your instance needs a destination, add your own least-privilege credential in n8n's store; exports contain no keys.\n\n## Failure recovery\n\nShared error workflow receives sanitised metadata only (no names/raw rows). Fix input, replay from validated checkpoint. Uncertain external outcomes are reported \`uncertain\`, never \`succeeded\`.\n\n## Uninstall\n\nDeactivate, delete the workflow in n8n, delete retained artefacts per your policy. See SECURITY.md.\n`);
  mkdirSync("fixtures/synthetic",{recursive:true}); mkdirSync("fixtures/expected",{recursive:true});
  write(`fixtures/synthetic/${id}.json`, fixtures[id]||{payload:{artifactId:`fixture-${id.toLowerCase()}`}});
  write(`fixtures/expected/${id}.json`, expected[id]||{status:"awaiting_approval",effectReceipts:[]});

@@ -1,7 +1,7 @@
 {
   "id": "R08",
   "name": "Assignment tracker",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "trigger": "scheduled",
   "approval": "none (report only)",
   "sensitivity": "personal",
@@ -14,5 +14,6 @@
   "minimumN8nVersion": "PIN_BEFORE_RELEASE",
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
-  "idempotencyKey": "source-revision:operation"
+  "idempotencyKey": "source-revision:operation",
+  "g2FixtureTested": false
 }
