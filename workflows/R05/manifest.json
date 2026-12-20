@@ -1,7 +1,7 @@
 {
   "id": "R05",
   "name": "Assessment validator",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "trigger": "manual",
   "approval": "none (report only)",
   "sensitivity": "personal",

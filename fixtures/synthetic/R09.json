@@ -1,5 +1,24 @@
 {
-  "payload": {
-    "artifactId": "fixture-r09"
-  }
+  "sourceRoot": "/resources",
+  "destinationRoot": "/backup",
+  "version": "2026-10-12",
+  "folders": [
+    "/resources/maths"
+  ],
+  "files": [
+    {
+      "path": "/resources/maths/fractions.pdf",
+      "size": 1200,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "path": "/resources/maths/decimals.pdf",
+      "size": 800,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "path": "/resources/../secret.txt",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
 }

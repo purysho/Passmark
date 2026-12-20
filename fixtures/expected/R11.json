@@ -1,4 +1,8 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "staged": 1,
+  "blocked": 1,
+  "blockReason": "EMPTY_AUDIENCE",
+  "files": 2,
+  "delivered": false,
+  "requiresApproval": true
 }

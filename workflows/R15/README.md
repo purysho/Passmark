@@ -9,6 +9,7 @@ Aggregate task durations and estimate repeatable tasks. No surveillance or staff
 - **Outputs:** workload report
 - **Approval/recovery:** none (report only). Dry-run first; external effects: none (report only).
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/ops.mjs` → `workloadReport`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

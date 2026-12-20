@@ -9,6 +9,7 @@ Stage a group-specific package; approve audience and exact payload hash before d
 - **Outputs:** staged package + receipt
 - **Approval/recovery:** audience+payload-hash. Dry-run first; external effects: staged package delivery.
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/ops.mjs` → `stageDistribution`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

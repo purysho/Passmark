@@ -1,4 +1,8 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "copies": 2,
+  "restoreSample": 2,
+  "skipped": 1,
+  "sourceDeleted": 0,
+  "firstTo": "/backup/2026-10-12/maths/fractions.pdf",
+  "destination": "/backup/2026-10-12"
 }

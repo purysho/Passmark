@@ -9,6 +9,7 @@ Authenticated, rate-limited webhook: validate, redact and aggregate feedback; re
 - **Outputs:** redacted aggregate
 - **Approval/recovery:** authenticated-intake. Dry-run first; external effects: aggregated feedback only.
 - **Sensitivity:** personal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/ops.mjs` → `collectFeedback`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

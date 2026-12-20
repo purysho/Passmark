@@ -1,7 +1,7 @@
 {
   "id": "R07",
   "name": "Substitute pack",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "trigger": "manual",
   "approval": "sensitivity-gate",
   "sensitivity": "internal",

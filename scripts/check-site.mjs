@@ -19,7 +19,7 @@ for(const f of files){
   }
 }
 // The site imports copies of the shared logic; they must be byte-identical to the tested source.
-for(const f of ["core.mjs","workflows.mjs"]){
+for(const f of ["core.mjs","workflows.mjs","ops.mjs"]){
   if(!existsSync(join(root,f))) bad(`public/${f} missing (copy of shared/code/${f})`);
   else if(readFileSync(`shared/code/${f}`,"utf8")!==readFileSync(join(root,f),"utf8")) bad(`public/${f} is out of sync with shared/code/${f} — re-copy it`);
 }

@@ -1,6 +1,37 @@
 {
-  "payload": {
-    "artifactId": "fixture-r10"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "objectives": [
+    {
+      "id": "OBJ-1",
+      "title": "Fractions"
+    },
+    {
+      "id": "OBJ-2",
+      "title": "Decimals"
+    },
+    {
+      "id": "OBJ-3",
+      "title": "Problem solving"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "L1",
+      "title": "Adding fractions",
+      "objectiveIds": [
+        "OBJ-1"
+      ]
+    },
+    {
+      "id": "L2",
+      "title": "Word problems",
+      "objectiveIds": [
+        "OBJ-1",
+        "OBJ-9"
+      ]
+    },
+    {
+      "id": "L3",
+      "title": "Rich task"
+    }
+  ]
 }

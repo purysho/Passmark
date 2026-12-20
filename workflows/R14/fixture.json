@@ -1,6 +1,65 @@
 {
-  "payload": {
-    "artifactId": "fixture-r14"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "remote": [
+    {
+      "eventId": "ev1",
+      "title": "Fractions quiz",
+      "start": "2026-10-14T09:00",
+      "end": "2026-10-14T10:00",
+      "revision": 3
+    },
+    {
+      "eventId": "ev2",
+      "title": "Staff meeting",
+      "start": "2026-10-15T15:30",
+      "end": "2026-10-15T16:30",
+      "revision": 1
+    },
+    {
+      "eventId": "ev3",
+      "title": "Trip",
+      "start": "2026-10-20T09:00",
+      "end": "2026-10-20T15:00",
+      "revision": 5
+    }
+  ],
+  "desired": [
+    {
+      "title": "New club",
+      "start": "2026-10-16T12:00",
+      "end": "2026-10-16T13:00"
+    },
+    {
+      "eventId": "ev1",
+      "title": "Fractions quiz (moved)",
+      "start": "2026-10-14T11:00",
+      "end": "2026-10-14T12:00",
+      "revision": 4
+    },
+    {
+      "eventId": "ev2",
+      "title": "Staff meeting",
+      "start": "2026-10-15T15:30",
+      "end": "2026-10-15T16:30",
+      "revision": 1
+    },
+    {
+      "eventId": "ev3",
+      "title": "Trip (stale copy)",
+      "start": "x",
+      "end": "y",
+      "revision": 2
+    },
+    {
+      "eventId": "ghost",
+      "title": "g",
+      "start": "x",
+      "end": "y",
+      "revision": 1
+    }
+  ],
+  "deletions": [
+    {
+      "eventId": "ev2"
+    }
+  ]
 }

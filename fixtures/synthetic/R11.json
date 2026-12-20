@@ -1,5 +1,34 @@
 {
-  "payload": {
-    "artifactId": "fixture-r11"
-  }
+  "files": [
+    {
+      "id": "ws-fractions",
+      "title": "Fractions worksheet",
+      "path": "resources/maths/fractions.pdf"
+    },
+    {
+      "id": "slides-fractions",
+      "title": "Fractions slides",
+      "path": "resources/maths/fractions.pptx"
+    }
+  ],
+  "groups": [
+    {
+      "group_id": "G1",
+      "audience": [
+        "alias-a",
+        "alias-b"
+      ],
+      "resources": [
+        "ws-fractions",
+        "slides-fractions"
+      ]
+    },
+    {
+      "group_id": "G2",
+      "audience": [],
+      "resources": [
+        "ws-fractions"
+      ]
+    }
+  ]
 }

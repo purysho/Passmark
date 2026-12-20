@@ -1,7 +1,7 @@
 {
   "id": "R03",
   "name": "Weekly digest",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "trigger": "weekly",
   "approval": "review-before-share",
   "sensitivity": "internal",

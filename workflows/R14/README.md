@@ -9,6 +9,7 @@ Preview creates/updates and conflicts; writes require approval, deletions off by
 - **Outputs:** preview + conflict list
 - **Approval/recovery:** approve-writes. Dry-run first; external effects: calendar creates/updates (no deletions by default).
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/ops.mjs` → `calendarPreview`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

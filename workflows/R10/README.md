@@ -9,6 +9,7 @@ Map completed lessons to explicit objective IDs and report coverage.
 - **Outputs:** coverage report + review queue
 - **Approval/recovery:** review-unmatched. Dry-run first; external effects: none (report only).
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/ops.mjs` → `curriculumTracker`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

@@ -1,7 +1,7 @@
 {
   "id": "R09",
   "name": "Resource backup",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "trigger": "scheduled",
   "approval": "none (copy-verified)",
   "sensitivity": "internal",
@@ -15,5 +15,6 @@
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
   "idempotencyKey": "source-revision:operation",
-  "g2FixtureTested": false
+  "logic": "shared/code/ops.mjs#planBackup",
+  "g2FixtureTested": true
 }

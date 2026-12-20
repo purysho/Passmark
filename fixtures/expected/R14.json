@@ -1,4 +1,14 @@
 {
   "status": "awaiting_approval",
-  "effectReceipts": []
+  "creates": 1,
+  "updates": 1,
+  "unchanged": 1,
+  "conflicts": 2,
+  "conflictReasons": [
+    "REMOTE_NEWER_REVISION",
+    "UNKNOWN_EVENT_ID"
+  ],
+  "deletions": 0,
+  "writes": 0,
+  "ignoredDeletions": 1
 }

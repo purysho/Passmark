@@ -1,5 +1,5 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Passmark workflow lab — R01, R02, R03, R07, R12</title><meta name="description" content="Try Passmark's R01 resource organiser, R02 lesson preparation, R03 weekly digest, R07 substitute pack and R12 weekly checklist on synthetic data, entirely in your browser.">
+<title>Passmark workflow lab — R01–R03, R07–R15</title><meta name="description" content="Try Passmark's workflow logic (R01, R02, R03, R07–R15) on synthetic data, entirely in your browser.">
 <style>
 body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f6f5fb;color:#1c1830;line-height:1.55}
 header,main{max-width:980px;margin:auto;padding:20px}
@@ -15,7 +15,7 @@ label{font-weight:700}select{padding:8px;border-radius:8px;border:2px solid #222
 </style></head><body>
 <header><p><a href="index.html">← Passmark home</a> · <a href="lab.html">R05→R06→R04 lab</a></p>
 <h1>Passmark workflow lab</h1>
-<p>Runs the same pure logic as <code>shared/code/workflows.mjs</code> in your browser on <strong>synthetic data</strong>. Nothing leaves this page. Every result is a <span class="pill">PLAN / DRAFT</span> — no file is moved, no message is sent.</p></header>
+<p>Runs the same pure logic as <code>shared/code/workflows.mjs</code> and <code>shared/code/ops.mjs</code> in your browser on <strong>synthetic data</strong>. Nothing leaves this page. Every result is a <span class="pill">PLAN / DRAFT / REPORT</span> — no file is moved, no message is sent, no calendar is written.</p></header>
 <main>
 <section class="step" aria-labelledby="pick"><h2 id="pick">Pick a workflow</h2>
 <div class="row">
@@ -26,6 +26,13 @@ label{font-weight:700}select{padding:8px;border-radius:8px;border:2px solid #222
 <option value="R03">R03 Weekly digest — factual Markdown draft</option>
 <option value="R07">R07 Substitute pack — exclude sensitive notes by default</option>
 <option value="R12">R12 Weekly preparation — DST-aware checklist + dependencies</option>
+<option value="R08">R08 Assignment tracker — join by stable ID, flag outstanding</option>
+<option value="R09">R09 Resource backup — versioned copy plan, checksums, restore sample</option>
+<option value="R10">R10 Curriculum tracker — explicit objective coverage + review queue</option>
+<option value="R11">R11 Resource distributor — stage packages, payload hash, approval</option>
+<option value="R13">R13 Feedback collector — signed webhook, replay/rate limits, redaction</option>
+<option value="R14">R14 Calendar sync — preview creates/updates/conflicts, no deletes</option>
+<option value="R15">R15 Workload reporter — weekly aggregate, repeatable estimate</option>
 </select>
 </div>
 <div class="row"><label for="fixture">Fixture JSON (edit it — try duplicates, blanks, missing resources)</label></div>
@@ -38,11 +45,22 @@ label{font-weight:700}select{padding:8px;border-radius:8px;border:2px solid #222
 <li>R02 lists missing resources as missing — it never invents a resource.</li>
 <li>R03 output is a DRAFT built only from the log text supplied; no inference is added.</li>
 <li>R07 excludes sensitive notes unless you tick the explicit authorisation box, and then reports only counts (not contents).</li>
-<li>R12 interprets local times in the fixture's IANA timezone with real DST rules; duplicate tasks are dropped and reported; unknown dependencies and cycles are flagged.</li></ul>
+<li>R12 interprets local times in the fixture's IANA timezone with real DST rules; duplicate tasks are dropped and reported; unknown dependencies and cycles are flagged.</li>
+<li>R08 joins only by stable ID — a submission carrying an alias is listed as unmatched, never matched by name. No penalties, no messages.</li>
+<li>R09 copies to a new versioned destination, verifies checksums, picks a restore sample, and never deletes source. Bad checksums and traversal are skipped.</li>
+<li>R10 maps explicit objective IDs only; unknown objectives and lessons without objectives go to the review queue.</li>
+<li>R11 stages packages with a SHA-256 <code>payloadHash</code> over audience + files; nothing is delivered and empty audiences are blocked.</li>
+<li>R13 verifies an HMAC-SHA256 signature over the canonical body and enforces replay window, duplicate-id, rate limit, field allowlist, size cap and redaction. Editing the body without re-signing makes it <code>UNAUTHENTICATED</code> — that is the point. No raw message text appears in the output.</li>
+<li>R14 previews creates/updates/conflicts against revisions; nothing is written, deletions are ignored unless explicitly enabled.</li>
+<li>R15 aggregates by week/category only; staff identifiers are ignored and never appear in the output.</li></ul>
 <p><a href="index.html">← Back to catalogue</a> · Full collection: <code>workflows/R01…R15/</code> in the repo.</p></section>
 </main>
 <script type="module">
 import {organiseResources,prepareLessons,weeklyDigest,substitutePack,weeklyChecklist} from "./workflows.mjs";
+import {signFeedback,assignmentTracker,planBackup,curriculumTracker,stageDistribution,collectFeedback,calendarPreview,workloadReport} from "./ops.mjs";
+const R13_SECRET="synthetic-webhook-secret";
+const fb1={topic:"Homework",message:"Fractions worksheet was clear. Contact me at parent@example.org or 07700 900123.",sentiment:"positive"};
+const fb2={...fb1,student_name:"Pupil A"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const FIXTURES={
@@ -50,7 +68,17 @@ const FIXTURES={
  R02:{timetable:[{class_id:"7A",grade:"7",unit:"fractions",required:["ws-fractions","missing-video"]},{class_id:"8B",grade:"8",unit:"fractions",required:["ws-fractions"]}],resourceIndex:[{id:"ws-fractions",title:"Fractions worksheet",grade:"7",unit:"fractions",type:"worksheet",path:"resources/maths/fractions/ws.pdf"}]},
  R03:{logs:[{class_id:"7A",date:"2026-10-05",topic:"Fractions",notes:"Add unlike denominators",completed:true,followUp:"Re-teach 3 pupils"},{class_id:"7A",date:"2026-10-07",topic:"Decimals",notes:"Intro to tenths",completed:true},{class_id:"7B",date:"2026-10-06",topic:"Perimeter",notes:"Measured the playground",completed:false}],weekStart:"2026-10-05"},
  R07:{plan:{class_id:"7A",date:"2026-10-12",lessons:[{period:"P1",title:"Fractions",resources:["ws-fractions","missing-resource"],notes:"Starter on the board",sensitiveNotes:["SEN: pupil X reads with support"]}],routines:["Register at the door"],checklist:["Print worksheet"]},resourceIndex:[{id:"ws-fractions",title:"Fractions worksheet",type:"worksheet",path:"resources/maths/fractions/ws.pdf"}]},
- R12:{timeZone:"Europe/London",asOf:"2026-03-27T13:00:00Z",timetable:[{class_id:"7A",title:"Fractions quiz",startsAt:"2026-03-30T09:00",dependsOn:["print"]}],tasks:[{id:"print",title:"Print worksheets",due:"2026-03-29T15:00"},{id:"print",title:"Print worksheets (duplicate)",due:"2026-03-29T15:00"}]}
+ R12:{timeZone:"Europe/London",asOf:"2026-03-27T13:00:00Z",timetable:[{class_id:"7A",title:"Fractions quiz",startsAt:"2026-03-30T09:00",dependsOn:["print"]}],tasks:[{id:"print",title:"Print worksheets",due:"2026-03-29T15:00"},{id:"print",title:"Print worksheets (duplicate)",due:"2026-03-29T15:00"}]},
+ R08:{roster:[{student_id:"SYN-001",alias:"Pupil A"},{student_id:"SYN-002",alias:"Pupil B"}],assignments:[{id:"HW1",title:"Fractions homework",due:"2026-10-12"}],submissions:[{student_id:"SYN-001",assignment_id:"HW1",submitted_at:"2026-10-10T08:00:00Z"},{student_id:"Pupil B",assignment_id:"HW1"}]},
+ R09:{sourceRoot:"/resources",destinationRoot:"/backup",version:"2026-10-12",folders:["/resources/maths"],files:[{path:"/resources/maths/fractions.pdf",size:1200,sha256:"a".repeat(64)},{path:"/resources/maths/decimals.pdf",size:800,sha256:"b".repeat(64)},{path:"/resources/../secret.txt",sha256:"c".repeat(64)}]},
+ R10:{objectives:[{id:"OBJ-1",title:"Fractions"},{id:"OBJ-2",title:"Decimals"},{id:"OBJ-3",title:"Problem solving"}],lessons:[{id:"L1",title:"Adding fractions",objectiveIds:["OBJ-1"]},{id:"L2",title:"Word problems",objectiveIds:["OBJ-1","OBJ-9"]},{id:"L3",title:"Rich task"}]},
+ R11:{files:[{id:"ws-fractions",title:"Fractions worksheet",path:"resources/maths/fractions.pdf"},{id:"slides-fractions",title:"Fractions slides",path:"resources/maths/fractions.pptx"}],groups:[{group_id:"G1",audience:["alias-a","alias-b"],resources:["ws-fractions","slides-fractions"]},{group_id:"G2",audience:[],resources:["ws-fractions"]}]},
+ R13:{secret:R13_SECRET,asOf:"2026-10-12T10:00:00Z",limits:{maxPerWindow:5,windowSeconds:60,replayWindowSeconds:300,maxBytes:2000},requests:[
+   {id:"q1",receivedAt:"2026-10-12T09:59:30Z",body:fb1,signature:signFeedback(R13_SECRET,fb1)},
+   {id:"q2",receivedAt:"2026-10-12T09:59:40Z",body:fb1,signature:signFeedback(R13_SECRET,{...fb1,message:"tampered after signing"})},
+   {id:"q3",receivedAt:"2026-10-12T09:59:50Z",body:fb2,signature:signFeedback(R13_SECRET,fb2)}]},
+ R14:{remote:[{eventId:"ev1",title:"Fractions quiz",start:"2026-10-14T09:00",end:"2026-10-14T10:00",revision:3},{eventId:"ev2",title:"Staff meeting",start:"2026-10-15T15:30",end:"2026-10-15T16:30",revision:1},{eventId:"ev3",title:"Trip",start:"2026-10-20T09:00",end:"2026-10-20T15:00",revision:5}],desired:[{title:"New club",start:"2026-10-16T12:00",end:"2026-10-16T13:00"},{eventId:"ev1",title:"Fractions quiz (moved)",start:"2026-10-14T11:00",end:"2026-10-14T12:00",revision:4},{eventId:"ev2",title:"Staff meeting",start:"2026-10-15T15:30",end:"2026-10-15T16:30",revision:1},{eventId:"ev3",title:"Trip (stale copy)",start:"x",end:"y",revision:2},{eventId:"ghost",title:"g",start:"x",end:"y",revision:1}],deletions:[{eventId:"ev2"}]},
+ R15:{tasks:[{task_id:"1",owner_ref:"staff-123",name:"Ms Example",week:"2026-10-05",title:"Marking",category:"marking",minutes:60,repeatable:true},{task_id:"2",owner_ref:"staff-123",week:"2026-10-12",title:"Marking",category:"marking",minutes:90},{task_id:"3",owner_ref:"staff-456",week:"2026-10-12",title:"Planning",category:"planning",minutes:30}]}
 };
 const load=()=>{$("fixture").value=JSON.stringify(FIXTURES[$("wf").value],null,2);$("sensWrap").hidden=$("wf").value!=="R07";$("out").innerHTML="";};
 $("wf").addEventListener("change",load);load();
@@ -62,7 +90,14 @@ $("run").addEventListener("click",()=>{
     else if(wf==="R02")out=prepareLessons(data);
     else if(wf==="R03")out=weeklyDigest(data);
     else if(wf==="R07")out=substitutePack(data,{authoriseSensitive:$("sens").checked});
-    else out=weeklyChecklist(data,{timeZone:data.timeZone,now:data.asOf?new Date(data.asOf):new Date()});
+    else if(wf==="R12")out=weeklyChecklist(data,{timeZone:data.timeZone,now:data.asOf?new Date(data.asOf):new Date()});
+    else if(wf==="R08")out=assignmentTracker(data);
+    else if(wf==="R09")out=planBackup(data);
+    else if(wf==="R10")out=curriculumTracker(data);
+    else if(wf==="R11")out=stageDistribution(data);
+    else if(wf==="R13")out=collectFeedback(data,{now:data.asOf?new Date(data.asOf):new Date()});
+    else if(wf==="R14")out=calendarPreview(data);
+    else out=workloadReport(data);
   }catch(e){$("out").innerHTML=`<p class="bad">Failure: ${esc(e.message)}</p>`;return;}
   const draft=out.draft?`<h3>Draft</h3><pre>${esc(out.draft)}</pre>`:"";
   $("out").innerHTML=`<h3>Result — ${esc(wf)}</h3><pre>${esc(JSON.stringify(out,null,2))}</pre>${draft}`;

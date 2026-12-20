@@ -1,5 +1,15 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": [],
-  "note": "Semantic expectation; external effects mocked in tests."
+  "asOf": "2026-10-12T10:00:00Z",
+  "accepted": 1,
+  "rejectedCodes": [
+    "UNAUTHENTICATED",
+    "UNEXPECTED_DATA"
+  ],
+  "redactions": 2,
+  "byTopic": "homework",
+  "mustNotContain": [
+    "parent@example.org",
+    "900123"
+  ],
+  "containsRawMessages": false
 }

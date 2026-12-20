@@ -1,7 +1,7 @@
 {
   "id": "R15",
   "name": "Workload reporter",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "trigger": "weekly",
   "approval": "none (report only)",
   "sensitivity": "internal",
@@ -15,5 +15,6 @@
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
   "idempotencyKey": "source-revision:operation",
-  "g2FixtureTested": false
+  "logic": "shared/code/ops.mjs#workloadReport",
+  "g2FixtureTested": true
 }

@@ -1,5 +1,8 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": [],
-  "note": "Semantic expectation; external effects mocked in tests."
+  "copies": 2,
+  "restoreSample": 2,
+  "skipped": 1,
+  "sourceDeleted": 0,
+  "firstTo": "/backup/2026-10-12/maths/fractions.pdf",
+  "destination": "/backup/2026-10-12"
 }

@@ -1,4 +1,8 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "submitted": 1,
+  "outstanding": 1,
+  "outstandingIds": [
+    "SYN-002"
+  ],
+  "unmatched": 1
 }

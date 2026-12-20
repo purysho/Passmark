@@ -1,4 +1,9 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "covered": 1,
+  "uncovered": [
+    "OBJ-2",
+    "OBJ-3"
+  ],
+  "percentCovered": 33,
+  "reviewItems": 2
 }

@@ -1,6 +1,30 @@
 {
-  "payload": {
-    "artifactId": "fixture-r15"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "tasks": [
+    {
+      "task_id": "1",
+      "owner_ref": "staff-123",
+      "name": "Ms Example",
+      "week": "2026-10-05",
+      "title": "Marking",
+      "category": "marking",
+      "minutes": 60,
+      "repeatable": true
+    },
+    {
+      "task_id": "2",
+      "owner_ref": "staff-123",
+      "week": "2026-10-12",
+      "title": "Marking",
+      "category": "marking",
+      "minutes": 90
+    },
+    {
+      "task_id": "3",
+      "owner_ref": "staff-456",
+      "week": "2026-10-12",
+      "title": "Planning",
+      "category": "planning",
+      "minutes": 30
+    }
+  ]
 }

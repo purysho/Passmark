@@ -9,6 +9,7 @@ Copy selected folders, checksum, verify a restore sample. Never deletes source.
 - **Outputs:** backup receipt + checksums
 - **Approval/recovery:** none (copy-verified). Dry-run first; external effects: versioned copy, checksum verify.
 - **Sensitivity:** internal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/ops.mjs` → `planBackup`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

@@ -9,6 +9,7 @@ Join submissions to roster aliases by stable ID and flag outstanding work. No pe
 - **Outputs:** outstanding-work report
 - **Approval/recovery:** none (report only). Dry-run first; external effects: none (report only).
 - **Sensitivity:** personal. Synthetic fixture only in this repo.
+- **Logic:** implemented and unit-tested in `shared/code/ops.mjs` → `assignmentTracker`; try it in `public/lab-workflows.html`.
 
 ## 5-minute synthetic example
 

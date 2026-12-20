@@ -1,6 +1,43 @@
 {
-  "payload": {
-    "artifactId": "fixture-r13"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "secret": "synthetic-webhook-secret",
+  "asOf": "2026-10-12T10:00:00Z",
+  "requests": [
+    {
+      "id": "q1",
+      "receivedAt": "2026-10-12T09:59:30Z",
+      "body": {
+        "topic": "Homework",
+        "message": "Fractions worksheet was clear. Contact me at parent@example.org or 07700 900123.",
+        "sentiment": "positive"
+      },
+      "signature": "11c4f7ce90825367944f5410037443db4b34a22a7cf4d6dc7fa4b7161e6a54ed"
+    },
+    {
+      "id": "q2",
+      "receivedAt": "2026-10-12T09:59:40Z",
+      "body": {
+        "topic": "Homework",
+        "message": "Fractions worksheet was clear. Contact me at parent@example.org or 07700 900123.",
+        "sentiment": "positive"
+      },
+      "signature": "92b90960b77c8d9b4612d1170ecfea6ecc382ac04d762ee4b9c125fe3c54cf18"
+    },
+    {
+      "id": "q3",
+      "receivedAt": "2026-10-12T09:59:50Z",
+      "body": {
+        "topic": "Homework",
+        "message": "Fractions worksheet was clear. Contact me at parent@example.org or 07700 900123.",
+        "sentiment": "positive",
+        "student_name": "Pupil A"
+      },
+      "signature": "d29876388e957dfa9043776fed13d90b67e8e124138e4732dd9e7746df8a2076"
+    }
+  ],
+  "limits": {
+    "maxPerWindow": 5,
+    "windowSeconds": 60,
+    "replayWindowSeconds": 300,
+    "maxBytes": 2000
+  }
 }

@@ -1,4 +1,11 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": []
+  "weeks": 2,
+  "totalMinutes": 180,
+  "tasks": 3,
+  "recurring": 75,
+  "mustNotContain": [
+    "staff-123",
+    "Ms Example"
+  ],
+  "individualRanking": false
 }

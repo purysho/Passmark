@@ -1,7 +1,7 @@
 {
   "id": "R08",
   "name": "Assignment tracker",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "trigger": "scheduled",
   "approval": "none (report only)",
   "sensitivity": "personal",
@@ -15,5 +15,6 @@
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
   "idempotencyKey": "source-revision:operation",
-  "g2FixtureTested": false
+  "logic": "shared/code/ops.mjs#assignmentTracker",
+  "g2FixtureTested": true
 }

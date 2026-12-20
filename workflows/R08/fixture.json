@@ -1,6 +1,30 @@
 {
-  "payload": {
-    "artifactId": "fixture-r08"
-  },
-  "note": "Synthetic. Replace with your export; never commit real school data."
+  "roster": [
+    {
+      "student_id": "SYN-001",
+      "alias": "Pupil A"
+    },
+    {
+      "student_id": "SYN-002",
+      "alias": "Pupil B"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "HW1",
+      "title": "Fractions homework",
+      "due": "2026-10-12"
+    }
+  ],
+  "submissions": [
+    {
+      "student_id": "SYN-001",
+      "assignment_id": "HW1",
+      "submitted_at": "2026-10-10T08:00:00Z"
+    },
+    {
+      "student_id": "Pupil B",
+      "assignment_id": "HW1"
+    }
+  ]
 }

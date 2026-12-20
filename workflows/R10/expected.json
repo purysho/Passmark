@@ -1,5 +1,9 @@
 {
-  "status": "awaiting_approval",
-  "effectReceipts": [],
-  "note": "Semantic expectation; external effects mocked in tests."
+  "covered": 1,
+  "uncovered": [
+    "OBJ-2",
+    "OBJ-3"
+  ],
+  "percentCovered": 33,
+  "reviewItems": 2
 }
