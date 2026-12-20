@@ -2,7 +2,7 @@
 
 | Artefact | Produced by | Published when |
 |---|---|---|
-| `Passmark-v1.0.0.zip` | `npm run package` (allowlist + SHA256SUMS) | `v1.0.0` tag only |
+| `Passmark-v<version>.zip` | `npm run package` (allowlist + SHA256SUMS) | `v1.0.0` tag only |
 | `SHA256SUMS.txt` (inside zip) | package.mjs, verified in CI | `v1.0.0` tag only |
 
 - Tag must equal `package.json` version; workflow refuses otherwise.

@@ -72,16 +72,16 @@ export const site = {
     intro: "Passmark is a portable workflow collection, not a hosted service. Download the tagged release archive, import inactive, run the synthetic demo.",
     tables: [
       { heading: "Release artefact (per docs/release.md)", rows: [
-        ["Passmark-v1.0.0.zip", "All workflows, schemas, fixtures, docs", "checksummed"],
+        ["Passmark-v0.0.2.zip", "All workflows, schemas, fixtures, docs + site", "checksummed"],
         ["SHA256SUMS.txt", "Verified in CI before publish", ""],
         ["Docker demo", "n8n + PostgreSQL, pinned digests, loopback only", ""],
       ]},
       { heading: "Status", rows: [
-        ["Preview build", "This site + full repo in workspace", "CI pending owner push"],
+        ["Preview build v0.0.2", "GitHub Pages: purysho.github.io/Passmark", "CI green"],
         ["Download buttons", "Go live only after first v* tag", "404 until then — by design"],
       ]},
     ],
-    note: "Playbook rule: release first, buttons second. Tag v1.0.0 (== package.json) publishes the Release; manual workflow_dispatch builds artefacts only.",
+    note: "Playbook rule: release first, buttons second. Tag v0.0.2 (== package.json) publishes the Release; manual workflow_dispatch builds artefacts only.",
   },
   faq: {
     eyebrow: "Questions",
@@ -99,7 +99,7 @@ export const site = {
   contact: {
     eyebrow: "Next step",
     title: "Take Passmark *to your n8n*",
-    intro: "This preview is the full repo: workflows, schemas, tests, Docker demo and bilingual docs. Push it, let CI go green, tag v1.0.0, and the download buttons light up.",
+    intro: "This preview is the full repo: workflows, schemas, tests, Docker demo and bilingual docs. Push it, let CI go green, tag each v0.0.x, and the download buttons light up.",
     details: [
       { label: "Start here", value: "Browser lab (no install)", href: "lab.html" },
       { label: "Quick start (EN)", value: "docs/en/quickstart.md" },

@@ -1,3 +1,3 @@
-{"name":"passmark","version":"1.0.0","private":true,"type":"module","description":"Teacher-first n8n automation toolkit (15 workflows, draft-only, approval-gated)",
-"scripts":{"test":"node --test tests/unit/core.test.js","validate":"node scripts/validate.mjs","smoke":"node scripts/smoke.mjs","generate":"node scripts/generate-catalogue.mjs","package":"node scripts/package.mjs","typecheck":"node --check shared/code/core.mjs && node --check scripts/validate.mjs"},
+{"name":"passmark","version":"0.0.2","private":true,"type":"module","description":"Teacher-first n8n automation toolkit (15 workflows, draft-only, approval-gated)",
+"scripts":{"test":"node --test tests/unit/core.test.js","validate":"node scripts/validate.mjs","smoke":"node scripts/smoke.mjs","check:site":"node scripts/check-site.mjs","generate":"node scripts/generate-catalogue.mjs","package":"node scripts/package.mjs","typecheck":"node --check shared/code/core.mjs && node --check scripts/validate.mjs && node --check scripts/check-site.mjs"},
 "engines":{"node":">=20"}}

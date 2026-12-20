@@ -5,7 +5,9 @@ const pkg=JSON.parse(readFileSync("package.json","utf8")); const ver=pkg.version
 const stage=mkdtempSync(join(tmpdir(),"passmark-")); const dest=join(stage,`Passmark-v${ver}`);
 const allow=["workflows","shared","fixtures","tests","scripts","deploy","docs",".github"];
 for(const d of allow) if(existsSync(d)) cpSync(d,join(dest,d),{recursive:true});
-for(const f of [".gitignore","CHANGELOG.md","HANDOFF.md","LICENSE","README.md","SECURITY.md","THIRD_PARTY_NOTICES.md","package.json","package-lock.json"]) if(existsSync(f)) cpSync(f,join(dest,f));
+for(const f of [".gitignore","CHANGELOG.md","HANDOFF.md","LICENSE","README.md","ROADMAP.md","SECURITY.md","THIRD_PARTY_NOTICES.md","package.json","package-lock.json"]) if(existsSync(f)) cpSync(f,join(dest,f));
+// public/ is included so the release archive contains the Pages site as well as the toolkit.
+if(existsSync("public")) cpSync("public",join(dest,"public"),{recursive:true});
 const files=[]; (function walk(d){for(const n of readdirSync(d)){const p=join(d,n);statSync(p).isDirectory()?walk(p):files.push(p);}})(dest);
 const sums=files.sort().map(p=>`${createHash("sha256").update(readFileSync(p)).digest("hex")}  ${p.replace(dest+"/","")}`).join("\n");
 writeFileSync(join(dest,"SHA256SUMS.txt"),sums+"\n");
