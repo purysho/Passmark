@@ -1,0 +1,12 @@
+{
+  "deltas": [
+    {
+      "student_id": "SYN-001",
+      "assessment_id": "QUIZ-1",
+      "deltaPercentagePoints": 10,
+      "method": "(score/max)*100 difference; same assessment",
+      "n": 2,
+      "missing": 0
+    }
+  ]
+}

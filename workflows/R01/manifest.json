@@ -1,0 +1,18 @@
+{
+  "id": "R01",
+  "name": "Resource organiser",
+  "version": "1.0.0",
+  "trigger": "manual",
+  "approval": "moves",
+  "sensitivity": "internal",
+  "externalEffects": "scoped file moves after approval",
+  "timeoutSeconds": 120,
+  "maxRetries": 3,
+  "httpTimeoutSeconds": 30,
+  "credentials": [],
+  "dependencies": [],
+  "minimumN8nVersion": "PIN_BEFORE_RELEASE",
+  "dryRunByDefault": true,
+  "rollback": "undo manifest",
+  "idempotencyKey": "source-revision:operation"
+}

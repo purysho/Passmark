@@ -1,0 +1,15 @@
+{
+  "observations": [
+    {
+      "student_alias": "SYN-001",
+      "observation": "Completed fractions worksheet with support.",
+      "approved": true
+    },
+    {
+      "student_alias": "SYN-002",
+      "observation": "Unreviewed inference — must be excluded.",
+      "approved": false
+    }
+  ],
+  "locale": "en-GB"
+}

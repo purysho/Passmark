@@ -1,0 +1,18 @@
+{
+  "id": "R02",
+  "name": "Lesson preparation",
+  "version": "1.0.0",
+  "trigger": "manual/calendar",
+  "approval": "copy-only",
+  "sensitivity": "internal",
+  "externalEffects": "copy-only folder assembly",
+  "timeoutSeconds": 180,
+  "maxRetries": 3,
+  "httpTimeoutSeconds": 30,
+  "credentials": [],
+  "dependencies": [],
+  "minimumN8nVersion": "PIN_BEFORE_RELEASE",
+  "dryRunByDefault": true,
+  "rollback": "no destructive effects by default; replay from checkpoint",
+  "idempotencyKey": "source-revision:operation"
+}

@@ -1,0 +1,24 @@
+# Local demo ONLY: loopback-bound, pinned images (pin digest before release — no :latest).
+# n8n itself is Sustainable Use licensed; this compose references upstream images, it does not bundle/redistribute them.
+services:
+  postgres:
+    image: postgres:16-alpine # TODO before release: pin by digest (see HANDOFF G1)
+    environment: {POSTGRES_DB: n8n, POSTGRES_USER: n8n, POSTGRES_PASSWORD: "${DB_PASSWORD:?set in deploy/.env}"}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:5432:5432"]
+  n8n:
+    image: n8nio/n8n:1.70.0 # TODO before release: pin tested version+digest; never :latest
+    depends_on: [postgres]
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:?set in deploy/.env — keep separate from backups}"
+      N8N_RESTRICT_FILE_ACCESS_TO: "/data"
+      TZ: "${TZ:-Europe/London}"
+    volumes: ["n8ndata:/home/node/.n8n"]
+    ports: ["127.0.0.1:5678:5678"] # loopback only; remote use needs HTTPS + authenticated reverse proxy
+  mock-receiver:
+    image: python:3.14-alpine
+    command: ["python3","-m","http.server","9000"]
+    ports: ["127.0.0.1:9000:9000"]
+volumes: {pgdata: {}, n8ndata: {}}

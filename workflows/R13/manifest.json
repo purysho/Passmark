@@ -1,0 +1,18 @@
+{
+  "id": "R13",
+  "name": "Feedback collector",
+  "version": "1.0.0",
+  "trigger": "webhook",
+  "approval": "authenticated-intake",
+  "sensitivity": "personal",
+  "externalEffects": "aggregated feedback only",
+  "timeoutSeconds": 60,
+  "maxRetries": 3,
+  "httpTimeoutSeconds": 30,
+  "credentials": [],
+  "dependencies": [],
+  "minimumN8nVersion": "PIN_BEFORE_RELEASE",
+  "dryRunByDefault": true,
+  "rollback": "no destructive effects by default; replay from checkpoint",
+  "idempotencyKey": "source-revision:operation"
+}

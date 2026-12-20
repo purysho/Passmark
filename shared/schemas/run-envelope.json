@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Passmark run envelope",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "runId",
+    "workflowId",
+    "tenantId",
+    "idempotencyKey",
+    "requestedAt",
+    "locale",
+    "dryRun",
+    "input"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "runId": {
+      "type": "string"
+    },
+    "workflowId": {
+      "type": "string",
+      "pattern": "^R(0[1-9]|1[0-5])$"
+    },
+    "tenantId": {
+      "type": "string"
+    },
+    "idempotencyKey": {
+      "type": "string"
+    },
+    "requestedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "locale": {
+      "type": "string",
+      "enum": [
+        "en-GB",
+        "zh-CN"
+      ]
+    },
+    "dryRun": {
+      "type": "boolean"
+    },
+    "input": {
+      "type": "object"
+    }
+  }
+}

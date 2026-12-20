@@ -1,0 +1,13 @@
+{
+  "valid": 2,
+  "invalid": [
+    {
+      "row": 2,
+      "code": "SCORE_OUT_OF_RANGE"
+    },
+    {
+      "row": 3,
+      "code": "BLANK_ID"
+    }
+  ]
+}

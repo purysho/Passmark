@@ -1,0 +1,18 @@
+{
+  "id": "R12",
+  "name": "Weekly preparation",
+  "version": "1.0.0",
+  "trigger": "weekly",
+  "approval": "none (checklist)",
+  "sensitivity": "internal",
+  "externalEffects": "none (checklist)",
+  "timeoutSeconds": 60,
+  "maxRetries": 3,
+  "httpTimeoutSeconds": 30,
+  "credentials": [],
+  "dependencies": [],
+  "minimumN8nVersion": "PIN_BEFORE_RELEASE",
+  "dryRunByDefault": true,
+  "rollback": "no destructive effects by default; replay from checkpoint",
+  "idempotencyKey": "source-revision:operation"
+}

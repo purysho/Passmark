@@ -1,0 +1,149 @@
+{
+  "name": "Passmark R08 — Assignment tracker",
+  "nodes": [
+    {
+      "name": "Schedule (IANA timezone)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "timezone": "Europe/London",
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Validate envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared envelope validation (shared/code/core.mjs → validateRun). Reject malformed/oversized input before any adapter runs.\nreturn items;"
+      }
+    },
+    {
+      "name": "Deterministic transform (no AI by default)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// R08 pure logic: import from shared/code/R08.mjs in your instance.\n// Draft-only / dry-run by default. External effects require approval node below."
+      }
+    },
+    {
+      "name": "Approval gate",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "resume": "formSubmission",
+        "options": {}
+      }
+    },
+    {
+      "name": "Error workflow hook",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        440,
+        180
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Manual trigger": {
+      "main": [
+        [
+          {
+            "node": "Validate envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule (IANA timezone)": {
+      "main": [
+        [
+          {
+            "node": "Validate envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (authenticated)": {
+      "main": [
+        [
+          {
+            "node": "Validate envelope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate envelope": {
+      "main": [
+        [
+          {
+            "node": "Deterministic transform (no AI by default)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic transform (no AI by default)": {
+      "main": [
+        [
+          {
+            "node": "Approval gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": [
+    {
+      "name": "passmark"
+    },
+    {
+      "name": "r08"
+    }
+  ],
+  "active": false
+}

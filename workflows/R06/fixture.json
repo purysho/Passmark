@@ -1,0 +1,18 @@
+{
+  "rows": [
+    {
+      "student_id": "SYN-001",
+      "assessment_id": "QUIZ-1",
+      "score": 8,
+      "max_score": 10,
+      "assessed_at": "2026-10-05T09:00:00Z"
+    },
+    {
+      "student_id": "SYN-001",
+      "assessment_id": "QUIZ-1",
+      "score": 9,
+      "max_score": 10,
+      "assessed_at": "2026-11-02T09:00:00Z"
+    }
+  ]
+}

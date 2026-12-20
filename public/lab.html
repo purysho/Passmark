@@ -1,0 +1,54 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passmark Lab — R05 → R06 → R04 (synthetic, in-browser)</title><meta name="description" content="Run Passmark's R05 validator, R06 progress reporter and R04 draft generator entirely in your browser. Synthetic data only; nothing is sent.">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f6f5fb;color:#1c1830;line-height:1.55}
+header,main{max-width:980px;margin:auto;padding:20px}
+h1{font-size:2rem}code{background:#e9e6fa;padding:.1em .35em;border-radius:6px}
+.step{background:#fff;border:2px solid #222;border-radius:14px;padding:18px;margin:18px 0;box-shadow:5px 5px 0 #222}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,monospace}button{background:#6c4cf1;color:#fff;border:2px solid #222;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+pre{background:#17142b;color:#e8e4ff;padding:14px;border-radius:10px;overflow:auto;white-space:pre-wrap}
+.bad{color:#b00020;font-weight:700}.ok{color:#14632f;font-weight:700}.pill{display:inline-block;border:2px solid #222;border-radius:999px;padding:2px 10px;background:#ffe9a8;font-weight:700}
+label{font-weight:700}select{padding:8px;border-radius:8px;border:2px solid #222}
+</style></head><body>
+<header><p><a href="index.html">← Passmark home</a></p><h1>Passmark Lab: R05 → R06 → R04</h1>
+<p>Runs Passmark's pure logic (<code>shared/code/core.mjs</code>) in your browser on <strong>synthetic data</strong>. Nothing leaves this page. R04 produces drafts only — <span class="pill">NOT SENT</span>.</p></header>
+<main>
+<section class="step" aria-labelledby="s5"><h2 id="s5">Step 1 · R05 Assessment validator</h2>
+<p>Edit the CSV columns <code>student_id,assessment_id,score,max_score,assessed_at</code>. Try breaking it: score 12/10, blank ID, duplicate row.</p>
+<label for="csv">Assessment CSV</label><textarea id="csv">student_id,assessment_id,score,max_score,assessed_at
+SYN-001,QUIZ-1,8,10,2026-10-05T09:00:00Z
+SYN-001,QUIZ-1,9,10,2026-11-02T09:00:00Z
+SYN-002,QUIZ-1,12,10,2026-10-05T09:00:00Z
+,QUIZ-1,5,10,2026-10-05T09:00:00Z
+SYN-003,QUIZ-2,4,20,2026-10-06T09:00:00Z</textarea>
+<p><button id="run" type="button">Run R05 → R06 → R04</button>
+<label for="locale"> Locale</label><select id="locale"><option value="en-GB">en-GB English</option><option value="zh-CN">zh-CN 中文</option></select></p>
+<div id="out" aria-live="polite"></div></section>
+<section class="step"><h2>Guarantees</h2><ul>
+<li>Source CSV is <strong>never mutated</strong>; invalid rows go to an exception report.</li>
+<li>R06 compares only the same assessment: SYN-001 <strong>8/10 → 9/10 = +10 percentage points</strong> (not “+10% growth”). QUIZ-2 (different scale) is not compared with QUIZ-1.</li>
+<li>R04 includes only observations you mark approved. Unapproved text is listed as excluded.</li>
+<li>Duplicate-detection uses student+assessment+timestamp — re-run the same CSV twice and the lab tells you; in n8n the idempotency key prevents double effects.</li></ul>
+<p><a href="index.html">← Back to catalogue</a> · Full collection: <code>workflows/R01…R15/</code> in the repo.</p></section>
+</main>
+<script type="module">
+import {parseCsv,validateAssessments,progressReport,parentDrafts} from "./core.mjs";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("run").addEventListener("click",()=>{
+  const {rows}=parseCsv($("csv").value);
+  const r05=validateAssessments(rows), r06=progressReport(r05.valid);
+  const obs=r05.valid.slice(0,2).map(r=>({student_alias:r.student_id,observation:`initial score ${r.score}/${r.max_score} (${r.pct}%) recorded ${r.assessed_at.slice(0,10)}.`,approved:true}));
+  obs.push({student_alias:"SYN-099",observation:"Unreviewed inference — must be excluded.",approved:false});
+  const r04=parentDrafts(obs,$("locale").value);
+  $("out").innerHTML=`
+   <h3>R05 result: <span class="${r05.issues.length?'bad':'ok'}">${r05.summary.valid}/${r05.summary.input} valid, ${r05.summary.invalidRows} row(s) flagged</span></h3>
+   <pre>${esc(JSON.stringify(r05.issues,null,2)||"No issues ✓")}</pre>
+   <h3>R06 deltas (same assessment only)</h3><pre>${esc(JSON.stringify([...r06.deltas,...r06.skipped],null,2))}</pre>
+   <p class="ok">${esc(r06.note)} Example: 8/10 → 9/10 = <strong>+10 percentage points</strong>.</p>
+   <h3>R04 drafts (${r04.drafts.length}) — NOT SENT</h3>
+   ${r04.drafts.map(d=>`<pre>${esc(d.text)}</pre>`).join("")}
+   <p class="bad">Excluded: ${esc(JSON.stringify(r04.excluded))}</p><p>${esc(r04.note)}</p>`;
+});
+</script></body></html>

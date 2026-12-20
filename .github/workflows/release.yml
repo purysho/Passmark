@@ -1,0 +1,30 @@
+name: Release (tags only publish)
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch: {}  # artefacts only — never publishes a Release (playbook mistake #5)
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Tag must equal package.json version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          PKG=$(node -p "require('./package.json').version")
+          TAG=${GITHUB_REF_NAME#v}
+          [ "$PKG" = "$TAG" ] || { echo "tag $TAG != package $PKG"; exit 1; }
+      - run: npm test && npm run validate && npm run smoke && npm run package
+      - name: Verify checksums before publish
+        run: |
+          python3 - <<'PY'
+          import zipfile,hashlib
+          z=zipfile.ZipFile('Passmark-v1.0.0.zip'); assert z.testzip() is None
+          print('zip integrity OK')
+          PY
+      - name: Publish Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: gh release create "$GITHUB_REF_NAME" Passmark-v1.0.0.zip --title "Passmark $GITHUB_REF_NAME" --generate-notes

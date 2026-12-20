@@ -1,0 +1,18 @@
+{
+  "id": "R07",
+  "name": "Substitute pack",
+  "version": "1.0.0",
+  "trigger": "manual",
+  "approval": "sensitivity-gate",
+  "sensitivity": "internal",
+  "externalEffects": "copy-only pack",
+  "timeoutSeconds": 180,
+  "maxRetries": 3,
+  "httpTimeoutSeconds": 30,
+  "credentials": [],
+  "dependencies": [],
+  "minimumN8nVersion": "PIN_BEFORE_RELEASE",
+  "dryRunByDefault": true,
+  "rollback": "no destructive effects by default; replay from checkpoint",
+  "idempotencyKey": "source-revision:operation"
+}

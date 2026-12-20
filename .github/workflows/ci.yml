@@ -1,0 +1,26 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci --ignore-scripts || npm install --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate
+      - run: npm run smoke
+      - run: npm run package
+      - name: Assert archive (playbook §9)
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          z=zipfile.ZipFile('Passmark-v1.0.0.zip'); n=z.namelist()
+          assert z.testzip() is None
+          assert not [x for x in n if any(s in x for s in ['node_modules','dist/','wrangler','freecode']) or x.endswith('/.env')], 'forbidden in zip'
+          must=['workflows/R05/export.json','shared/code/core.mjs','SHA256SUMS.txt','HANDOFF.md','SECURITY.md']
+          assert not [m for m in must if m not in n and not any(x.endswith('/'+m) for x in n)], 'missing in zip'
+          print('archive OK', len(n), 'entries')
+          PY

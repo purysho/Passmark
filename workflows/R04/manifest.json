@@ -1,0 +1,18 @@
+{
+  "id": "R04",
+  "name": "Parent communication",
+  "version": "1.0.0",
+  "trigger": "manual",
+  "approval": "recipient-check",
+  "sensitivity": "personal",
+  "externalEffects": "none — no send connector",
+  "timeoutSeconds": 60,
+  "maxRetries": 3,
+  "httpTimeoutSeconds": 30,
+  "credentials": [],
+  "dependencies": [],
+  "minimumN8nVersion": "PIN_BEFORE_RELEASE",
+  "dryRunByDefault": true,
+  "rollback": "no destructive effects by default; replay from checkpoint",
+  "idempotencyKey": "source-revision:operation"
+}

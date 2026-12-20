@@ -1,0 +1,10 @@
+{
+  "template": {
+    "slug": "website",
+    "title": "Website",
+    "kind": "Website for a business, product or person",
+    "description": "Choose for any informational site: local business, product landing page, portfolio, personal page, event, club. Themed sections, pricing, FAQ, contact form.",
+    "tags": ["Websites", "Landing page", "Business", "Portfolio"]
+  },
+  "workspace": { "runtime": "worker" }
+}

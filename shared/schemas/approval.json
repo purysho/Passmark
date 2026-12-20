@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Approval binding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "actor",
+    "destination",
+    "payloadHash",
+    "expiresAt",
+    "runId"
+  ],
+  "properties": {
+    "actor": {
+      "type": "string"
+    },
+    "destination": {
+      "type": "string"
+    },
+    "payloadHash": {
+      "type": "string"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "runId": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Passmark result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "status",
+    "warnings",
+    "artifactIds",
+    "effectReceipts",
+    "errorCode",
+    "durationMs",
+    "workflowVersion"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "artifactIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "effectReceipts": {
+      "type": "array"
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "durationMs": {
+      "type": "number"
+    },
+    "workflowVersion": {
+      "type": "string"
+    }
+  }
+}

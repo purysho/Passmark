@@ -1,0 +1,54 @@
+/* THEME. Six complete looks. Pick one with `look: "..."` in content.js.
+   To restyle, edit the block of the look you use. Every colour on the page (light and dark)
+   is mixed from --accent, so one colour re-colours everything. */
+
+/* editorial: bookish serif, fine rules, arched pictures. Food, shops, writers. */
+:root {
+  --accent: #b5532c; /* brand colour (content.js `accent` overrides it) */
+  --tint: .014; /* how much accent leaks into backgrounds: 0 grey, .03 strong */
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; /* headings */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* everything else */
+  --weight: 500; /* heading boldness */
+  --caps: none; /* "uppercase" for all-caps headings */
+  --track: -.02em; /* heading letter spacing */
+  --scale: 1; /* heading size multiplier */
+  --radius: 14px; /* corners of cards and pictures */
+  --btn-radius: 99px; /* corners of buttons */
+  --section: clamp(4.5rem, 10vw, 8rem); /* space above and below each section */
+  --wrap: 1180px; /* widest the content gets */
+}
+
+/* bold: heavy capitals, black outlines, hard shadows. Trades, gyms, street food, events. */
+[data-look="bold"] {
+  --accent: #e5432a; --tint: .004; --weight: 800; --caps: uppercase; --track: -.035em; --scale: 1.08; --radius: 0px; --btn-radius: 0px;
+  --font-display: "Helvetica Neue", "Arial Nova", "Segoe UI", Arial, sans-serif;
+}
+
+/* soft: round, friendly, pastel cards. Kids, pets, wellness, community. */
+[data-look="soft"] {
+  --accent: #e0567a; --tint: .03; --weight: 700; --track: -.02em; --scale: .94; --radius: 28px;
+  --font-display: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif;
+  --font-body: var(--font-display);
+}
+
+/* clean: crisp, calm, trustworthy. Clinics, dentists, lawyers, finance, software. */
+[data-look="clean"] {
+  --accent: #0e7c86; --tint: .008; --weight: 650; --track: -.03em; --scale: .92; --radius: 10px; --btn-radius: 10px;
+  --font-display: Seravek, "Gill Sans Nova", Avenir, "Segoe UI", Ubuntu, system-ui, sans-serif;
+  --font-body: var(--font-display);
+}
+
+/* mono: typewriter type, grid lines, crop marks. Studios, developers, makers, zines. */
+[data-look="mono"] {
+  --accent: #3b5bfd; --tint: .003; --weight: 500; --track: -.045em; --scale: .88; --radius: 0px; --btn-radius: 0px;
+  --font-display: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-body: var(--font-display);
+}
+
+/* elegant: centred, airy, italic serif, framed pictures. Weddings, photographers, salons, hotels. */
+[data-look="elegant"] {
+  --accent: #96705a; --tint: .008; --weight: 400; --track: -.01em; --scale: 1.06; --radius: 0px; --btn-radius: 0px;
+  --font-display: Didot, "Bodoni 72", "Bodoni MT", "Hoefler Text", Garamond, "Times New Roman", serif;
+  --font-body: Optima, Candara, "Gill Sans", "Segoe UI", system-ui, sans-serif;
+  --section: clamp(5.5rem, 12vw, 10rem);
+}
