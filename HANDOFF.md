@@ -1,43 +1,44 @@
-# HANDOFF — Passmark v0.0.4
+# HANDOFF — Passmark v0.0.5
 
 ## Checkpoint
-- Repo: `purysho/Passmark` — v0.0.1–v0.0.3 pushed and CI/Pages green (owner-confirmed). This drop is **v0.0.4** (`Passmark-source-v0.0.4.zip`); owner extracts, commits, pushes, tags.
-- Version: `package.json` = 0.0.4; manifests/artefacts follow it.
-- Commands run this session (disposable Linux job): `generate-catalogue` ✓ · `typecheck` ✓ · `npm test` ✓ **42/42** · `check:site` ✓ (11 files) · `validate` ✓ · `smoke` ✓ **15 workflows** · `package` ✓ → source ZIP assertions.
+- Repo: `purysho/Passmark` — v0.0.1–v0.0.4 pushed and CI/Pages green (owner-confirmed). This drop is **v0.0.5** (`Passmark-source-v0.0.5.zip`); owner extracts, commits, pushes, tags.
+- Version: `package.json` = 0.0.5; manifests/artefacts follow it.
+- Commands run this session (disposable Linux job): `generate-catalogue` ✓ · `typecheck` ✓ · `npm test` ✓ **49/49** · `check:site` ✓ (11 files) · `validate` ✓ · `smoke` ✓ **15 workflows** · mock receiver functional check ✓ (health 200, POST 202 with sha256 receipt, invalid JSON 400, body not stored, DELETE clears) · Docker Hub digests resolved (postgres:16-alpine, python:3.12-alpine, n8nio/n8n:1.70.0) · `package` ✓ → source ZIP assertions.
+- **Not run:** Docker / n8n import / Wait-node resume (no Docker or live n8n in this workspace). That is the owner's G1/G3 step below.
 
-## What changed in v0.0.4
-- `shared/code/ops.mjs` — pure, dependency-free logic + crypto primitives:
-  - **SHA-256 / HMAC-SHA256** (`sha256Hex`, `hmacSha256Hex`, `canonicalJson`, `constantTimeEqual`) — verified against published vectors in unit tests.
-  - **R08** `assignmentTracker`: joins only by stable `student_id`; alias-like submissions go to `unmatchedSubmissions`; duplicate roster/submission rows and missing IDs reported; no penalties, no messages.
-  - **R09** `planBackup`: copies into a new versioned destination, validates sha256 hex, skips path traversal, flags same-destination/different-checksum conflicts, even restore sample, `noSourceDeletion: true`.
-  - **R10** `curriculumTracker`: maps lessons to explicit objective IDs (case-insensitive), coverage %; unknown objectives and lessons without objectives go to `reviewQueue`.
-  - **R11** `stageDistribution`: stages packages with `payloadHash` = SHA-256 over sorted audience + files; `delivered: false`, `requiresApproval: true`; blocks `EMPTY_AUDIENCE` / `MISSING_RESOURCES`; empty input rejected.
-  - **R13** `collectFeedback`: HMAC signature over canonical body, replay window, duplicate request id, rate limit, field allowlist, size cap, email/phone redaction; output is aggregate-only (`containsRawMessages: false`).
-  - **R14** `calendarPreview`: creates/updates/unchanged preview, conflict detection (`REMOTE_NEWER_REVISION`, `SAME_REVISION_DIFFERENT_CONTENT`, `MISSING_REVISION`, `UNKNOWN_EVENT_ID`, `DUPLICATE_EVENT_ID_IN_REQUEST`), `payloadHash`, `writesPerformed: 0`; deletions ignored unless `allowDeletes` + `confirmDelete: true` + revision match.
-  - **R15** `workloadReport`: weekly/category aggregates, repeatable-work estimate; staff ids/names never in output; `privacy.individualRanking: false`.
-- Tests: `tests/unit/ops.test.js` (+17, fixture classes: normal, empty, malformed, duplicate, failure) → **42/42**.
-- Fixtures/expected regenerated for R08–R11, R13–R15; `scripts/smoke.mjs` now asserts all **15** workflows semantically against `fixtures/expected`.
-- `public/lab-workflows.html` extended to all 10 logic-built workflows; `check-site` sync-guards `public/ops.mjs` as well.
-- Manifests: `logic: shared/code/ops.mjs#<fn>` + `g2FixtureTested: true` for R08–R11, R13–R15; `version` follows `package.json`.
+## What changed in v0.0.5
+- `scripts/n8n-code.mjs` — bundles `shared/code/{core,workflows,ops}.mjs` for n8n Code nodes (strips ESM, wires module dependencies, never re-implements logic) and builds the glue nodes:
+  - `Validate envelope` — inline `validateRun`; accepts a run envelope or wraps a bare payload in a manual envelope (`dryRun:true`, `runId: local-<id>-…`, `idempotencyKey: manual:<id>:<time>`); unwraps n8n webhook shape for R13.
+  - `Deterministic draft (inline logic)` — calls the workflow's pure function on the envelope input, computes `payloadHash = sha256(canonicalJson({workflowId, runId, result}))`, `expiresAt` = requestedAt + 24 h, `resumeUrl` from `$execution.resumeUrl`.
+  - `Verify approval binding` — `approve === true`, non-empty `actor`, `runId` match, constant-time match of the `payloadHash` **recomputed from the staged result** (`STAGED_PAYLOAD_ALTERED` on tamper), matching `expiresAt`, not expired.
+  - `Build result (from approval)` / `Build result (no approval needed)` — final envelope per the updated `output.schema.json`; rejected approvals → `APPROVAL_INVALID` / `APPROVAL_EXPIRED`; no external effect connector ships.
+- Approval gate (Wait node, `resume: "webhook"`) for R01, R02, R03, R06, R07, R09, R10, R11, R14; report/draft-only (no Wait) for R04, R05, R08, R12, R13, R15.
+- R13: signing key read only from `PASSMARK_R13_WEBHOOK_SIGNATURE` (never from the payload); unset → `NO_SIGNING_SECRET` (fail closed); signed single request `{id, receivedAt, body, signature}` handled directly from the webhook.
+- Deploy: `deploy/compose.yaml` digest-pinned images + loopback ports + Postgres healthcheck + `EXECUTIONS_DATA_MAX_AGE=168`; `deploy/migrations/001_passmark_runs.sql` (`passmark.runs` with `UNIQUE (tenant_id, workflow_id, idempotency_key)`, `passmark.dead_letter`, claim/approve/finalise SQL); `deploy/mock-receiver/` (stdlib Python, hashes and discards bodies); `deploy/README.md` runbook; `docs/en/n8n-runbook.md`, `docs/zh-CN/n8n-runbook.md`.
+- Manifests: `minimumN8nVersion: "1.70.0"`, `approvalGate`, `approvalResume`, `approvalTtlSeconds: 86400`, `n8nCodeInlined: true`, `idempotencyTable: "passmark.runs"`; `logic` + `g2FixtureTested: true` for all 15.
+- Tests: `tests/unit/n8n-code.test.js` (+7 → **49/49**) executes the generated Code-node JS for all 15 workflows, the approval-binding matrix, tamper detection, envelope rejection, R13 fail-closed and webhook intake, and the error workflow sanitiser.
+- `validate.mjs`: non-stub Code nodes, no ESM in jsCode, Wait node ⇔ `approvalGate`, pinned `minimumN8nVersion`, embedded-credential scan (literal assignment only), digest-pinned images, no `:latest`, loopback ports, idempotency unique key present. CI compiles the mock receiver.
 
 ## Gates (technical doc §7)
 | Gate | State |
 |---|---|
 | G0 licences/secrets/threat model | PARTIAL — docs in place; SPDX inventory + secret scan planned v0.0.6 |
-| G1 import inactive into clean pinned n8n | PENDING — needs real instance (v0.0.5) |
-| G2 fixtures per workflow | **15/15 at logic level** — normal/empty/malformed/duplicate/failure; n8n export nodes still scaffolds until v0.0.5 |
-| G3 error/retry/timeout/approval/schedule runtime | PENDING (v0.0.5) |
-| G4 security cases | PARTIAL — CSV formula guard, traversal/filename guards, sensitive-note exclusion, dependency-cycle warnings, webhook signature/replay/rate-limit/redaction checks at logic level |
+| G1 import inactive into clean pinned n8n | **PENDING (owner)** — exports now import-shaped with real code; run `deploy/README.md` §4 on the pinned n8n 1.70.0 image and record the result here |
+| G2 fixtures per workflow | **15/15** — logic + fixtures + unit/smoke tests, and inlined Code-node JavaScript executed by tests (same results as `shared/code`) |
+| G3 error/retry/timeout/approval/schedule runtime | **PENDING (owner)** — approval-binding logic tested in Node; Wait-node resume, error workflow wiring and pruning need the live instance (`deploy/README.md` §5–§6) |
+| G4 security cases | PARTIAL — CSV formula guard, traversal/filename guards, sensitive-note exclusion, dependency cycles, R13 signature/replay/rate-limit/redaction fail-closed, approval binding tamper/expiry rejection, mock receiver discards bodies |
 | G5 clean install + teacher walkthrough | PENDING (v0.0.7) |
 | G6 release archive/checksums/catalogue | PARTIAL — Playwright e2e pending (v0.0.7) |
 
 ## Honest limits
-- Logic is tested in Node/browser; n8n exports are still scaffolds (Code-node stubs) until v0.0.5 — do not claim n8n-verified behaviour.
-- R13 crypto is implemented in plain JS (no WebCrypto/Node crypto dependency) and checked against published vectors; it is not a constant-time-hardened production crypto library.
-- R03 draft is copied from supplied notes only; no inference, no AI.
-- Docker image digests still TODO.
+- The generated Code nodes were executed in Node by the tests, **not** inside n8n. Node type/parameter names target n8n 1.70.0 (the pinned image); if your instance shows a different Wait resume transport or webhook response shape, the binding checks are unchanged — record the deviation.
+- Approval binding assumes the staged item is carried through the Wait node and read back with `$('Deterministic draft (inline logic)').first()`; the hash is recomputed from `result`, so altering the staged result fails verification.
+- R13 rate-limit/replay state is per-execution (in-memory in the logic); cross-request enforcement needs the `passmark.runs` table or your proxy (documented, not wired into the export).
+- The Postgres idempotency SQL is provided as a migration + documented statements; exports do not include a Postgres node or credentials.
+- Docker image digests were resolved from Docker Hub on 20 Dec 2026; re-check with `docker compose pull` if a tag is re-pushed (digest pins then fail loudly rather than silently changing).
 
 ## Next action (owner)
-1. Extract `Passmark-source-v0.0.4.zip` over local repo → commit → push `main`; confirm CI + Pages green (Workflow lab at `/Passmark/lab-workflows.html`).
-2. Optional: tag `v0.0.4` to publish the Release artefact.
-3. Next drop v0.0.5: real n8n wiring (Code nodes inline from `shared/code/`), Wait-node approval bound to payload hash, idempotency table, Docker digests → G1 + G3 evidence.
+1. Extract `Passmark-source-v0.0.5.zip` over local repo → commit → push `main`; confirm CI + Pages green.
+2. Optional: tag `v0.0.5` to publish the Release artefact.
+3. Run `deploy/README.md` on a machine with Docker; fill in G1/G3 rows above with the date, `n8n --version`, and any deviations.
+4. Next drop v0.0.6: G0/G4 hardening (SPDX inventory, secret scan, threat model, dead-letter replay runbook, retention config).

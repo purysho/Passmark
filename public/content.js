@@ -25,7 +25,7 @@ export const site = {
   services: {
     eyebrow: "The catalogue",
     title: "Fifteen workflows, *one pattern*",
-    intro: "Trigger → validate → normalise → deterministic draft → approval → scoped delivery → receipt. Every workflow ships export.json, schemas, fixture, expected output and manifest. All fifteen now have implemented, tested logic (fixtures + unit tests); try them in the workflow lab, or the R05→R06→R04 slice in the live lab.",
+    intro: "Trigger → validate → deterministic draft → approval → receipt. Every workflow ships export.json, schemas, fixture, expected output and manifest. From v0.0.5 the exports are real n8n workflows: the tested logic is inlined into Code nodes, nine workflows pause at a payload-hash-bound approval gate, and all fifteen pass fixture tests. Try them in the workflow lab, or the R05→R06→R04 slice in the live lab.",
     items: [
       { icon: "check", title: "R01 Resource organiser", text: "Sanitise names, spot duplicates, produce an approved move plan with undo manifest. Dry-run first. Built." },
       { icon: "book", title: "R02 Lesson preparation", text: "Match timetable to resource index. Missing resources are listed — never fabricated. Built." },
@@ -51,7 +51,7 @@ export const site = {
     paragraphs: [
       "Start where the risk is lowest and the value is clearest. R05 validates a CSV of scores (student_id, assessment_id, score, max_score, assessed_at) and refuses blank IDs, non-finite or out-of-range scores, and duplicate composite keys.",
       "R06 only compares assessments on the same metric and scale — or explicitly normalised ones — and reports n, missingness, period and method. R04 turns approved observations (not inferences) into one draft per student alias, in en-GB or zh-CN, and never sends.",
-      "Try it live in the browser lab: paste CSV, watch validation flags, honest deltas and drafts. The same pure logic ships as the n8n Code-node source in shared/code/.",
+      "Try it live in the browser lab: paste CSV, watch validation flags, honest deltas and drafts. From v0.0.5 that same pure logic is inlined (generated, never hand-edited) into each n8n export's Code nodes, which pause at an approval gate bound to the payload hash.",
     ],
     stats: [{value:"+10pp",label:"8/10 → 9/10, stated honestly"},{value:"3",label:"max retries, bounded backoff"},{value:"7d",label:"default demo log retention"}],
     art: ["bolt","shield","mail"],
@@ -72,16 +72,17 @@ export const site = {
     intro: "Passmark is a portable workflow collection, not a hosted service. Download the tagged release archive, import inactive, run the synthetic demo.",
     tables: [
       { heading: "Release artefact (per docs/release.md)", rows: [
-        ["Passmark-v0.0.4.zip", "All workflows, schemas, fixtures, docs + site", "checksummed"],
+        ["Passmark-v0.0.5.zip", "All workflows, schemas, fixtures, docs + site", "checksummed"],
         ["SHA256SUMS.txt", "Verified in CI before publish", ""],
-        ["Docker demo", "n8n + PostgreSQL, pinned digests, loopback only", ""],
+        ["Docker demo", "n8n 1.70.0 + PostgreSQL 16 + mock receiver, digest-pinned, loopback only", ""],
       ]},
       { heading: "Status", rows: [
-        ["Preview build v0.0.4", "GitHub Pages: purysho.github.io/Passmark", "CI green"],
+        ["Preview build v0.0.5", "GitHub Pages: purysho.github.io/Passmark", "CI green"],
+        ["n8n exports", "Real workflows: inlined Code nodes + payload-hash approval gate", "G1/G3 pending owner runbook"],
         ["Download buttons", "Go live only after first v* tag", "404 until then — by design"],
       ]},
     ],
-    note: "Playbook rule: release first, buttons second. Tag v0.0.4 (== package.json) publishes the Release; manual workflow_dispatch builds artefacts only.",
+    note: "Playbook rule: release first, buttons second. Tag v0.0.5 (== package.json) publishes the Release; manual workflow_dispatch builds artefacts only.",
   },
   faq: {
     eyebrow: "Questions",
@@ -91,8 +92,8 @@ export const site = {
       { q: "What data leaves my instance?", a: "None by default. AI is optional, draft-only and schema-validated, and student data is never sent to an external model by default. Fixtures in the repo are synthetic." },
       { q: "Can I use this with real school data?", a: "Only after your institution's legal/privacy review. Passmark makes no blanket compliance claim — applicable child-data rules vary. SECURITY.md lists responsibilities and deletion/backup procedures." },
       { q: "What about n8n's licence?", a: "Passmark workflows/code are proposed MIT (subject to dependency audit). n8n is under its Sustainable Use License: Passmark ships workflow JSON and install instructions, not n8n binaries, and makes no hosting/white-labelling claim." },
-      { q: "How do I run it locally?", a: "cp deploy/env.example deploy/.env, set a strong encryption key, then cd deploy && docker compose up -d (loopback). Import exports inactive, run fixtures, read HANDOFF.md gates G0–G6. Or just open the browser lab — no install." },
-      { q: "有中文说明吗？", a: "有。docs/zh-CN/ 包含快速开始：验证评分 → 计算进步 → 起草家长信，全程只生成草稿、需要教师批准。见 lab.html 的中文模式。" },
+      { q: "How do I run it locally?", a: "Follow deploy/README.md: cp deploy/env.example deploy/.env, set DB_PASSWORD and N8N_ENCRYPTION_KEY, then cd deploy && docker compose up -d --build. Images are pinned by digest and bind to loopback only. Import exports inactive, run fixtures, resume gated runs with an approval binding, then record gates G1/G3 in HANDOFF.md. Or just open the browser lab — no install." },
+      { q: "有中文说明吗？", a: "有。docs/zh-CN/ 包含快速开始与 n8n 运行手册（docs/zh-CN/n8n-runbook.md）：验证评分 → 计算进步 → 起草家长信，全程只生成草稿、需要教师批准。见 lab.html 的中文模式。" },
     ],
   },
   banner: { title: "Validate a class set in *30 seconds* →", text: "Open the browser lab. R05 → R06 → R04 with synthetic data, nothing leaves your browser.", primary: { label: "Open the lab", href: "lab.html" } },
@@ -105,6 +106,7 @@ export const site = {
       { label: "Workflow lab: R01–R03, R07–R15", value: "Ten workflow logics — move plan, checklist, signed webhook, calendar preview…", href: "lab-workflows.html" },
       { label: "Quick start (EN)", value: "docs/en/quickstart.md" },
       { label: "快速开始 (中文)", value: "docs/zh-CN/quickstart.md" },
+      { label: "n8n runbook", value: "deploy/README.md — pinned demo, approval binding, G1/G3 evidence steps" },
       { label: "Honesty ledger", value: "HANDOFF.md — gates G0–G6, what is still pending" },
     ],
   },

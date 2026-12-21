@@ -1,28 +1,54 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "R07 output",
+  "title": "Passmark workflow result",
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schemaVersion",
+    "workflowId",
+    "version",
     "runId",
     "status",
+    "errorCode",
     "warnings",
-    "artifactIds",
+    "errors",
+    "result",
+    "payloadHash",
+    "approval",
     "effectReceipts",
-    "errorCode"
+    "artifactIds",
+    "note"
   ],
   "properties": {
-    "runId": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "workflowId": {
+      "type": "string",
+      "pattern": "^R(0[1-9]|1[0-5])$"
+    },
+    "version": {
       "type": "string"
+    },
+    "runId": {
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "status": {
       "type": "string",
       "enum": [
         "succeeded",
         "failed",
-        "awaiting_approval",
         "rejected",
         "uncertain"
+      ]
+    },
+    "errorCode": {
+      "type": [
+        "string",
+        "null"
       ]
     },
     "warnings": {
@@ -31,20 +57,41 @@
         "type": "string"
       }
     },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "payloadHash": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "approval": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "effectReceipts": {
+      "type": "array"
+    },
     "artifactIds": {
       "type": "array",
       "items": {
         "type": "string"
       }
     },
-    "effectReceipts": {
-      "type": "array"
-    },
-    "errorCode": {
-      "type": [
-        "string",
-        "null"
-      ]
+    "note": {
+      "type": "string"
     }
   }
 }

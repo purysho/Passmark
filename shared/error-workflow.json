@@ -38,21 +38,7 @@
     }
   },
   "settings": {
-    "executionOrder": "v1",
-    "timezone": "Europe/London"
+    "executionOrder": "v1"
   },
-  "staticData": null,
-  "meta": {
-    "templateCredsSetupCompleted": false
-  },
-  "pinData": {},
-  "tags": [
-    {
-      "name": "passmark"
-    },
-    {
-      "name": "err"
-    }
-  ],
   "active": false
 }

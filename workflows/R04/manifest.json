@@ -1,7 +1,7 @@
 {
   "id": "R04",
   "name": "Parent communication",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "trigger": "manual",
   "approval": "recipient-check",
   "sensitivity": "personal",
@@ -11,9 +11,13 @@
   "httpTimeoutSeconds": 30,
   "credentials": [],
   "dependencies": [],
-  "minimumN8nVersion": "PIN_BEFORE_RELEASE",
+  "minimumN8nVersion": "1.70.0",
   "dryRunByDefault": true,
   "rollback": "no destructive effects by default; replay from checkpoint",
   "idempotencyKey": "source-revision:operation",
-  "g2FixtureTested": false
+  "approvalGate": false,
+  "n8nCodeInlined": true,
+  "idempotencyTable": "passmark.runs",
+  "logic": "shared/code/core.mjs#parentDrafts",
+  "g2FixtureTested": true
 }

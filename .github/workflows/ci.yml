@@ -13,6 +13,8 @@ jobs:
       - run: npm test
       - run: npm run validate
       - run: npm run smoke
+      - name: Mock receiver compiles (no bytecode in repo)
+        run: python3 -c "import py_compile; py_compile.compile('deploy/mock-receiver/mock_receiver.py', cfile='/tmp/mock_receiver.pyc', doraise=True); print('mock_receiver.py OK')"
       - run: npm run package
       - name: Assert archive (playbook §9)
         run: |

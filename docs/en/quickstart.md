@@ -2,10 +2,10 @@
 
 1. **Browser lab first (2 min):** open `lab.html`, run R05→R06→R04 on synthetic CSV. 8/10→9/10 shows +10 percentage points; the bad rows (12/10, blank ID) are flagged; parent drafts are **not sent**.
 1b. **Workflow lab (R01–R03, R07–R15):** open `lab-workflows.html` — pick a workflow, edit the synthetic fixture and run: move plan with undo, missing-resource list, Markdown digest draft, substitute pack (sensitive notes excluded unless ticked), DST-aware weekly checklist, assignment tracker, versioned backup plan, curriculum coverage, staged distribution, signed feedback webhook (tampering is rejected as `UNAUTHENTICATED`), calendar preview, workload report. Nothing is moved, sent or written.
-2. **Local demo:** `cp deploy/env.example deploy/.env` (set strong secrets), `cd deploy && docker compose up -d` — n8n binds to loopback only.
-3. **Import:** Workflows → Import from File → pick `workflows/R05/export.json`. It arrives **inactive**. Compare a manual dry-run against `fixtures/synthetic/R05.json` / `expected.json`.
-4. **Chain:** feed R05 valid output into R06 (same assessment only), then approved observations into R04. Approve at the Wait node; payload changes invalidate approval (hash-bound).
+2. **Local demo:** `cp deploy/env.example deploy/.env` (set `DB_PASSWORD`, `N8N_ENCRYPTION_KEY`, optionally `PASSMARK_R13_WEBHOOK_SIGNATURE`), then `cd deploy && docker compose up -d --build`. Images are pinned by digest (n8n 1.70.0, PostgreSQL 16, Python 3.12 for the mock receiver) and bind to loopback only. Full steps and expected evidence: `deploy/README.md`.
+3. **Import:** Workflows → Import from File → pick `workflows/R05/export.json`. It arrives **inactive**. Pin `workflows/R05/fixture.json` as the manual trigger item and execute: expect `status: "succeeded"`, `valid.length === 2`, issues `SCORE_OUT_OF_RANGE` and `BLANK_ID` (matches `expected.json`). Also import `shared/error-workflow.json` and select it in each workflow's Settings.
+4. **Chain and approve:** feed R05 valid output into R06 (same assessment only), then approved observations into R04. Gated workflows (R01, R02, R03, R06, R07, R09, R10, R11, R14) pause at **Wait for approval (resume webhook)**; POST `{approve: true, actor, runId, payloadHash, expiresAt}` to the resume URL from the staged item. A changed payload, wrong run/hash/expiry or a late reply ends `rejected` (`APPROVAL_INVALID` / `APPROVAL_EXPIRED`). No external connector ships. Details: `docs/en/n8n-runbook.md`.
 5. **Checks:** `npm ci && npm test && npm run validate && npm run smoke` — all must pass before you trust a run.
-6. **Before real data:** read SECURITY.md; get institutional legal review; keep encryption key separate from backups; disable/minimise execution-data retention.
+6. **Before real data:** read SECURITY.md; get institutional legal review; keep the encryption key separate from backups; execution data is pruned after 7 days in the demo.
 
 中文版见 `docs/zh-CN/quickstart.md`.
