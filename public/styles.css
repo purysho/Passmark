@@ -540,4 +540,14 @@ footer.footer h3 { margin-bottom: 1rem; font: 600 .75rem var(--font-body); lette
   .plate figcaption { flex-wrap: wrap; }
   .plate figcaption small { flex-basis: 100%; margin-left: 0; text-align: inherit; }
   [data-look="elegant"] .brand { font-size: 1rem; letter-spacing: .12em; }
+  /* Keep the picture row inside the viewport: let it wrap and shrink instead of pushing the page sideways. */
+  .parade { flex-wrap: wrap; row-gap: 1rem; }
+  .parade > * { width: clamp(4.25rem, 20vw, 7rem); }
+  .parade > .p-main { width: clamp(6.5rem, 30vw, 10rem); }
+  .parade > :nth-child(1), .parade > :nth-child(3) { translate: none; }
+  /* Long values in the price/status lists wrap instead of widening the page. */
+  .rows dd { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  /* Footer link columns stack on phones so long link labels never push the page sideways. */
+  .foot-cols { flex: 1 1 100%; grid-template-columns: minmax(0, 1fr); }
+  .foot-cols li { overflow-wrap: anywhere; }
 }

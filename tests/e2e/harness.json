@@ -1,0 +1,5 @@
+{
+  "playwright": "1.66.1",
+  "licence": "Apache-2.0",
+  "why": "Test-only browser harness for the Playwright e2e suite (tests/e2e/run.mjs). Installed by CI with --no-save (never a project dependency, never in package.json, never in the release archive)."
+}

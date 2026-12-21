@@ -80,5 +80,28 @@ try{
   const keys=Object.keys(out?.[0]?.json||{}).sort().join(",");
   if(keys!=="errorCode,runId,workflowId")bad(`shared/error-workflow.json output keys must be errorCode,runId,workflowId (got ${keys})`);
 }catch(e){bad(`shared/error-workflow.json Code node failed to run: ${e.message}`);}
-console.log(fail?`${fail} validation problem(s)`:`✓ validate: 15 workflows (generated Code nodes, approval gates, no credentials), deploy assets digest-pinned, retention defaults bounded, error workflow sanitised, zero npm dependencies, migration + recovery docs present`);
+// v0.0.7 — Playwright e2e harness (test-only, pinned), teacher walkthroughs, real README screenshots.
+for(const f of ["tests/e2e/run.mjs","tests/e2e/harness.json","docs/en/walkthrough.md","docs/zh-CN/walkthrough.md","docs/assets/site-home.png","docs/assets/site-lab.png","docs/assets/site-workflows-lab.png","docs/assets/site-mobile.png"])
+  if(!existsSync(f))bad(`missing ${f}`);
+try{
+  const h=JSON.parse(readFileSync("tests/e2e/harness.json","utf8"));
+  if(!/^\d+\.\d+\.\d+$/.test(h.playwright||""))bad("tests/e2e/harness.json must pin an exact playwright version (x.y.z)");
+  if(h.licence!=="Apache-2.0")bad("tests/e2e/harness.json must record the Playwright licence (Apache-2.0)");
+}catch(e){bad(`tests/e2e/harness.json unreadable: ${e.message}`);}
+if(!/tests\/e2e\/run\.mjs/.test(pkg.scripts?.["test:e2e"]||""))bad("package.json test:e2e must run tests/e2e/run.mjs");
+if(!/tests\/e2e\/run\.mjs/.test(pkg.scripts?.typecheck||""))bad("package.json typecheck must syntax-check tests/e2e/run.mjs");
+for(const f of ["site-home.png","site-lab.png","site-workflows-lab.png","site-mobile.png"]){
+  try{
+    const b=readFileSync(`docs/assets/${f}`);
+    if(b.length<5000||b[0]!==0x89||b[1]!==0x50||b[2]!==0x4e||b[3]!==0x47)bad(`docs/assets/${f} is not a real PNG screenshot (refreshed by npm run test:e2e -- --shots docs/assets)`);
+  }catch{bad(`docs/assets/${f} unreadable`);}
+}
+const readme=readFileSync("README.md","utf8");
+if(!readme.includes("docs/assets/site-home.png"))bad("README.md should embed docs/assets/site-home.png");
+if(!/actions\/workflows\/ci\.yml\/badge\.svg/.test(readme))bad("README.md should show the CI status badge");
+if(!readme.includes(`v${pkg.version}`))bad(`README.md should mention the current version v${pkg.version}`);
+const siteCopy=readFileSync("public/content.js","utf8");
+if(!siteCopy.includes(`Passmark-v${pkg.version}.zip`))bad(`public/content.js should name Passmark-v${pkg.version}.zip as the release artefact`);
+if(!siteCopy.includes(`v${pkg.version}`))bad(`public/content.js should show the current version v${pkg.version}`);
+console.log(fail?`${fail} validation problem(s)`:`✓ validate: 15 workflows (generated Code nodes, approval gates, no credentials), deploy assets digest-pinned, retention defaults bounded, error workflow sanitised, zero npm dependencies, migration + recovery docs present, e2e harness pinned, walkthroughs + screenshots present`);
 process.exit(fail?1:0);

@@ -25,7 +25,7 @@ export const site = {
   services: {
     eyebrow: "The catalogue",
     title: "Fifteen workflows, *one pattern*",
-    intro: "Trigger → validate → deterministic draft → approval → receipt. Every workflow ships export.json, schemas, fixture, expected output and manifest. From v0.0.5 the exports are real n8n workflows: the tested logic is inlined into Code nodes, nine workflows pause at a payload-hash-bound approval gate, and all fifteen pass fixture tests. v0.0.6 adds the security and recovery layer: threat model, secret scan, dependency inventory, an SSRF guard, credential redaction, reconcile-before-retry helpers and a bilingual recovery runbook. Try them in the workflow lab, or the R05→R06→R04 slice in the live lab.",
+    intro: "Trigger → validate → deterministic draft → approval → receipt. Every workflow ships export.json, schemas, fixture, expected output and manifest. From v0.0.5 the exports are real n8n workflows: the tested logic is inlined into Code nodes, nine workflows pause at a payload-hash-bound approval gate, and all fifteen pass fixture tests. v0.0.6 added the security and recovery layer (threat model, secret scan, dependency inventory, SSRF guard, credential redaction, reconcile-before-retry helpers, bilingual recovery runbook). v0.0.7 adds a browser e2e suite (8 Playwright checks against this site served under /Passmark/), README screenshots captured from that real run, and a bilingual teacher walkthrough for gate G5. Try them in the workflow lab, or the R05→R06→R04 slice in the live lab.",
     items: [
       { icon: "check", title: "R01 Resource organiser", text: "Sanitise names, spot duplicates, produce an approved move plan with undo manifest. Dry-run first. Built." },
       { icon: "book", title: "R02 Lesson preparation", text: "Match timetable to resource index. Missing resources are listed — never fabricated. Built." },
@@ -72,18 +72,19 @@ export const site = {
     intro: "Passmark is a portable workflow collection, not a hosted service. Download the tagged release archive, import inactive, run the synthetic demo.",
     tables: [
       { heading: "Release artefact (per docs/release.md)", rows: [
-        ["Passmark-v0.0.6.zip", "All workflows, schemas, fixtures, docs + site", "checksummed"],
+        ["Passmark-v0.0.7.zip", "All workflows, schemas, fixtures, docs + site", "checksummed"],
         ["SHA256SUMS.txt", "Verified in CI before publish", ""],
         ["Docker demo", "n8n 1.70.0 + PostgreSQL 16 + mock receiver, digest-pinned, loopback only", ""],
       ]},
       { heading: "Status", rows: [
-        ["Preview build v0.0.6", "GitHub Pages: purysho.github.io/Passmark", "CI green · 63/63 tests"],
+        ["Preview build v0.0.7", "GitHub Pages: purysho.github.io/Passmark", "63/63 unit · 8/8 browser e2e"],
+        ["Browser e2e & walkthrough", "Playwright checks served under /Passmark/, screenshots, bilingual G5 walkthrough", "G6 automated · G5 partial"],
         ["Security & recovery", "Threat model, secret scan, dependency inventory, 7-day retention, recovery runbook", "G0 evidenced · G4 expanded"],
         ["n8n exports", "Real workflows: inlined Code nodes + payload-hash approval gate", "G1/G3 owner-reported PASS"],
         ["Download buttons", "Go live only after first v* tag", "404 until then — by design"],
       ]},
     ],
-    note: "Playbook rule: release first, buttons second. Tag v0.0.6 (== package.json) publishes the Release; manual workflow_dispatch builds artefacts only.",
+    note: "Playbook rule: release first, buttons second. Tag v0.0.7 (== package.json) publishes the Release; manual workflow_dispatch builds artefacts only.",
   },
   faq: {
     eyebrow: "Questions",
@@ -95,7 +96,8 @@ export const site = {
       { q: "What about n8n's licence?", a: "Passmark workflows/code are proposed MIT (subject to dependency audit). n8n is under its Sustainable Use License: Passmark ships workflow JSON and install instructions, not n8n binaries, and makes no hosting/white-labelling claim." },
       { q: "How do I run it locally?", a: "Follow deploy/README.md: cp deploy/env.example deploy/.env, set DB_PASSWORD and N8N_ENCRYPTION_KEY, then cd deploy && docker compose up -d --build. Images are pinned by digest and bind to loopback only. Import exports inactive, run fixtures, resume gated runs with an approval binding, then record gates G1/G3 in HANDOFF.md. Or just open the browser lab — no install." },
       { q: "How long is execution data kept, and what happens when something fails?", a: "In the demo compose, n8n prunes execution data after 7 days by default (EXECUTIONS_DATA_PRUNE=true, EXECUTIONS_DATA_MAX_AGE=168 hours, max 10 000 executions). Override it in deploy/.env and keep the age between 1 and 720 hours — -1 means keep forever and is not recommended. An ambiguous external outcome (timeout, network error, 5xx) is treated as uncertain, never succeeded: reconcile with the destination before any retry (max 3, bounded backoff), and replay dead letters from the last good checkpoint with a new idempotency key. Full steps: docs/en/recovery.md and docs/zh-CN/recovery.md." },
-      { q: "有中文说明吗？", a: "有。docs/zh-CN/ 包含快速开始与 n8n 运行手册（docs/zh-CN/n8n-runbook.md）：验证评分 → 计算进步 → 起草家长信，全程只生成草稿、需要教师批准。见 lab.html 的中文模式。" },
+      { q: "How is the site tested?", a: "By a Playwright browser e2e suite (npm run test:e2e, 8 checks). It serves public/ under /Passmark/ exactly like GitHub Pages and fails on any console error, failed request, HTTP ≥ 400 or request outside that path. It checks the home page, the R05 → R06 → R04 lab, Chinese drafts, all 12 workflow-lab workflows, R13 redaction, R07's sensitive-note gate and a 390 px phone view (menu, labs, no sideways scrolling). Playwright is test-only and pinned in tests/e2e/harness.json — the toolkit still has zero npm packages. The same run with -- --shots docs/assets produced the screenshots in the README. Teacher walkthrough: docs/en/walkthrough.md (and docs/zh-CN/walkthrough.md) is the G5 script — browser walkthrough, clean install on your own n8n, and a short teacher-session template with an evidence table for HANDOFF.md." },
+      { q: "有中文说明吗？", a: "有。docs/zh-CN/ 包含快速开始、n8n 运行手册（docs/zh-CN/n8n-runbook.md）与教师走查（docs/zh-CN/walkthrough.md）：验证评分 → 计算进步 → 起草家长信，全程只生成草稿、需要教师批准。见 lab.html 的中文模式。" },
     ],
   },
   banner: { title: "Validate a class set in *30 seconds* →", text: "Open the browser lab. R05 → R06 → R04 with synthetic data, nothing leaves your browser.", primary: { label: "Open the lab", href: "lab.html" } },
@@ -109,6 +111,7 @@ export const site = {
       { label: "Quick start (EN)", value: "docs/en/quickstart.md" },
       { label: "快速开始 (中文)", value: "docs/zh-CN/quickstart.md" },
       { label: "n8n runbook", value: "deploy/README.md — pinned demo, approval binding, G1/G3 evidence steps" },
+      { label: "Teacher walkthrough (G5)", value: "docs/en/walkthrough.md · docs/zh-CN/walkthrough.md — browser walkthrough, clean install, session template" },
       { label: "Threat model & recovery", value: "docs/en/threat-model.md · docs/en/recovery.md · docs/zh-CN/recovery.md — dead-letter replay, uncertain outcomes, retention" },
       { label: "Honesty ledger", value: "HANDOFF.md — gates G0–G6, what is still pending" },
     ],

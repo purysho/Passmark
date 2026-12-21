@@ -1,7 +1,7 @@
 {
   "id": "R06",
   "name": "Progress reporter",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "trigger": "manual",
   "approval": "teacher-review",
   "sensitivity": "personal",

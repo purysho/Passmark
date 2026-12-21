@@ -1,7 +1,7 @@
 {
   "id": "R02",
   "name": "Lesson preparation",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "trigger": "manual/calendar",
   "approval": "copy-only",
   "sensitivity": "internal",

@@ -1,7 +1,7 @@
 {
   "id": "R12",
   "name": "Weekly preparation",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "trigger": "weekly",
   "approval": "none (checklist)",
   "sensitivity": "internal",

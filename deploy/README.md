@@ -1,17 +1,19 @@
-# Passmark local demo & n8n runbook (v0.0.6)
+# Passmark local demo & n8n runbook (v0.0.7)
 
 This folder is the **loopback-only demo** for Passmark: a pinned n8n instance, PostgreSQL with the
 idempotency schema, and a tiny mock receiver. Nothing here is hosted or exposed beyond `127.0.0.1`.
 
-> **Honesty first.** The v0.0.6 build verified everything that can be checked without n8n: the
+> **Honesty first.** The v0.0.7 build verified everything that can be checked without n8n: the
 > inlined Code-node JavaScript is executed by `tests/unit/n8n-code.test.js`, security and recovery
-> helpers by `tests/unit/security.test.js` (63/63 tests in total), the exports pass `validate` and
+> helpers by `tests/unit/security.test.js` (63/63 tests in total), the browser site and labs by the
+> Playwright e2e suite (`npm run test:e2e`, 8/8 checks), the exports pass `validate` and
 > `npm run secret-scan`, the dependency inventory matches (`npm run audit:deps -- --check`), and the
 > images are pinned by real Docker Hub digests. **Importing the exports into a clean n8n instance
 > has not been run by the build** — that is exactly what this runbook produces (gates **G1** and
-> **G3**), and it is how the v0.0.6 retention settings were checked. Record the result, with the
-> date and `n8n --version`, in `HANDOFF.md`; do not mark G1/G3 done until you have run these steps
-> yourself.
+> **G3**), and it is how the v0.0.6 retention settings can be checked. The teacher walkthrough
+> (`docs/en/walkthrough.md`, `docs/zh-CN/walkthrough.md`) wraps these steps into the G5 script.
+> Record the result, with the date and `n8n --version`, in `HANDOFF.md`; do not mark G1/G3 done
+> until you have run these steps yourself.
 
 ## Files
 
@@ -84,7 +86,7 @@ replace the manual trigger's output by pinning this JSON (or edit `Validate enve
 paste the contents of `workflows/R05/fixture.json` as the trigger item JSON and execute again.
 Expected final item (Build result node):
 
-- `status: "succeeded"`, `version: "0.0.6"`
+- `status: "succeeded"`, `version: "0.0.7"`
 - `result.valid.length === 2`, `result.issues` codes `SCORE_OUT_OF_RANGE` (row 2) and `BLANK_ID` (row 3)
 - matches `workflows/R05/expected.json` semantically
 

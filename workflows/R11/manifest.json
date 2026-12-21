@@ -1,7 +1,7 @@
 {
   "id": "R11",
   "name": "Resource distributor",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "trigger": "manual",
   "approval": "audience+payload-hash",
   "sensitivity": "internal",
