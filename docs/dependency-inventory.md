@@ -46,8 +46,8 @@ Gate G0 evidence. Covers everything Passmark ships or pins: npm packages, the te
 
 | What | Licence |
 |---|---|
-| `shared/code/*.mjs`, `scripts/*.mjs`, `public/` site, `workflows/`, `tests/` | MIT (proposed — see `LICENSE`) |
-| Synthetic fixtures in `fixtures/` and `workflows/*/fixture.json` | MIT (same as above); no real pupil data |
+| `shared/code/*.mjs`, `scripts/*.mjs`, `public/` site, `workflows/`, `tests/` | MIT-NC — MIT with a non-commercial restriction (custom, source-available; see `LICENSE`) |
+| Synthetic fixtures in `fixtures/` and `workflows/*/fixture.json` | MIT-NC (same as above); no real pupil data |
 
 ## Not covered here
 

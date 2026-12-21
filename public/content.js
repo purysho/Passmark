@@ -1,7 +1,7 @@
 export const site = {
   name: "Passmark",
   tagline: "Teacher-first n8n automations — fifteen workflows, no judgement outsourced. 教师优先的 n8n 自动化工具包。",
-  description: "Passmark: open-source, teacher-first automation toolkit for user-managed n8n. 15 importable workflows, draft-only, approval-gated, synthetic fixtures.",
+  description: "Passmark: source-available (MIT-NC), teacher-first automation toolkit for user-managed n8n. 15 importable workflows, draft-only, approval-gated, synthetic fixtures.",
   look: "mono",
   accent: "#6c4cf1",
   mode: "auto",
@@ -9,7 +9,7 @@ export const site = {
   order: ["hero","services","about","gallery","pricing","faq","banner","contact"],
   hero: {
     layout: "poster",
-    eyebrow: "MIT workflows for YOUR n8n · dry-run by default · nothing sends without approval",
+    eyebrow: "MIT-NC workflows for YOUR n8n · dry-run by default · nothing sends without approval",
     title: "Passmark does the *sorting*. You keep the judgement.",
     text: "Fifteen importable n8n workflows for teachers and small teams: validate scores, compare progress honestly, draft parent notes — then stop and wait for a human. Runs on your own n8n instance. No hosted service, no mandatory AI, no student data sent anywhere by default.",
     primary: { label: "Try R05 → R06 → R04 live", href: "lab.html" },
@@ -18,7 +18,7 @@ export const site = {
       { value: "15", label: "importable workflows" },
       { value: "0", label: "auto-sent messages" },
       { value: "100%", label: "synthetic fixtures" },
-      { value: "MIT", label: "Passmark code & workflows*" },
+      { value: "MIT-NC", label: "Passmark code & workflows*" },
     ],
     art: ["bolt","check","calendar","shield","mail"],
   },
@@ -68,7 +68,7 @@ export const site = {
   },
   pricing: {
     eyebrow: "Get it",
-    title: "Free and open, *on your instance*",
+    title: "Free for non-commercial use, *on your instance*",
     intro: "Passmark is a portable workflow collection, not a hosted service. Download the tagged release archive, import inactive, run the synthetic demo.",
     tables: [
       { heading: "Release artefact (per docs/release.md)", rows: [
@@ -93,7 +93,7 @@ export const site = {
       { q: "Does Passmark grade or message anyone automatically?", a: "No. Automatic grading decisions, unsupervised messaging and penalties are explicit non-goals. R04 drafts; a teacher sends. R08 flags; nobody is penalised." },
       { q: "What data leaves my instance?", a: "None by default. AI is optional, draft-only and schema-validated, and student data is never sent to an external model by default. Fixtures in the repo are synthetic." },
       { q: "Can I use this with real school data?", a: "Only after your institution's legal/privacy review. Passmark makes no blanket compliance claim — applicable child-data rules vary. SECURITY.md lists responsibilities and deletion/backup procedures." },
-      { q: "What about n8n's licence?", a: "Passmark workflows/code are proposed MIT (subject to dependency audit). n8n is under its Sustainable Use License: Passmark ships workflow JSON and install instructions, not n8n binaries, and makes no hosting/white-labelling claim." },
+      { q: "What about the licence?", a: "Passmark workflows/code use MIT-NC — the MIT licence with a non-commercial restriction (see LICENSE). It is source-available, not OSI open source: free for non-commercial use such as schools and teachers, while commercial use needs a separate written licence. Copies published up to v0.0.7 remain MIT. n8n itself is under its Sustainable Use License: Passmark ships workflow JSON and install instructions, not n8n binaries, and makes no hosting/white-labelling claim." },
       { q: "How do I run it locally?", a: "Follow deploy/README.md: cp deploy/env.example deploy/.env, set DB_PASSWORD and N8N_ENCRYPTION_KEY, then cd deploy && docker compose up -d --build. Images are pinned by digest and bind to loopback only. Import exports inactive, run fixtures, resume gated runs with an approval binding, then record gates G1/G3 in HANDOFF.md. Or just open the browser lab — no install." },
       { q: "How long is execution data kept, and what happens when something fails?", a: "In the demo compose, n8n prunes execution data after 7 days by default (EXECUTIONS_DATA_PRUNE=true, EXECUTIONS_DATA_MAX_AGE=168 hours, max 10 000 executions). Override it in deploy/.env and keep the age between 1 and 720 hours — -1 means keep forever and is not recommended. An ambiguous external outcome (timeout, network error, 5xx) is treated as uncertain, never succeeded: reconcile with the destination before any retry (max 3, bounded backoff), and replay dead letters from the last good checkpoint with a new idempotency key. Full steps: docs/en/recovery.md and docs/zh-CN/recovery.md." },
       { q: "How is the site tested?", a: "By a Playwright browser e2e suite (npm run test:e2e, 8 checks). It serves public/ under /Passmark/ exactly like GitHub Pages and fails on any console error, failed request, HTTP ≥ 400 or request outside that path. It checks the home page, the R05 → R06 → R04 lab, Chinese drafts, all 12 workflow-lab workflows, R13 redaction, R07's sensitive-note gate and a 390 px phone view (menu, labs, no sideways scrolling). Playwright is test-only and pinned in tests/e2e/harness.json — the toolkit still has zero npm packages. The same run with -- --shots docs/assets produced the screenshots in the README. Teacher walkthrough: docs/en/walkthrough.md (and docs/zh-CN/walkthrough.md) is the G5 script — browser walkthrough, clean install on your own n8n, and a short teacher-session template with an evidence table for HANDOFF.md." },

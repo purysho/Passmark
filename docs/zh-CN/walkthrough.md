@@ -29,6 +29,19 @@
 7. **R07 代课包。** 不勾选时运行：备注内容不出现，只返回被排除的数量（`sensitiveIncluded: false`）。勾选明确授权后再次运行：备注被纳入教师使用的代课包（`sensitiveIncluded: true`），结果仍然只是复制计划。
 8. **手机（宽 390 px）。** 菜单按钮可以打开/关闭导航（Esc 也可关闭），两个实验室仍可运行，页面不会横向滚动。
 
+### 应看到的结果（v0.0.7）
+
+以下四张截图与 README 中嵌入的相同，由 `npm run test:e2e -- --shots docs/assets` 在 v0.0.7 从 `/Passmark/` 下的真实站点截取，并非拼凑的示意图。
+
+| 步骤 | v0.0.7 站点应显示的内容 |
+|---|---|
+| 1 —— 首页（1280 px） | ![Passmark 首页：“Passmark does the sorting. You keep the judgement.”](../assets/site-home.png) |
+| 3 —— R05 → R06 → R04 实验室整页：3/5 有效、+10 个百分点、两封标注 NOT SENT 的草稿 | ![R05 → R06 → R04 实验室结果](../assets/site-lab.png) |
+| 6 —— 工作流实验室 R13 结果：接受 1 个、拒绝 2 个（其中一个 UNAUTHENTICATED）、containsRawMessages 为 false、2 次脱敏 | ![工作流实验室显示 R13 反馈收集结果](../assets/site-workflows-lab.png) |
+| 8 —— 手机（390 px）：页眉中有菜单按钮，页面不横向滚动 | ![手机宽度下的首页](../assets/site-mobile.png) |
+
+第 2、4、5、7 步没有截图；其精确文本由 `tests/e2e/run.mjs` 断言。
+
 ### 自己运行走查（可选）
 
 e2e 套件是 `tests/e2e/run.mjs`，它以 `/Passmark/` 前缀提供 `public/`，并在出现任何控制台错误、页面错误、失败请求、HTTP ≥ 400 或 `/Passmark/` 之外的请求时判定失败。Playwright 是**仅用于测试的工具**，版本固定在 `tests/e2e/harness.json`，永远不会成为项目依赖，也不会进入发布压缩包：
@@ -41,7 +54,7 @@ npm run test:e2e                                   # 8 项浏览器检查
 npm run test:e2e -- --shots docs/assets            # 同时刷新 README 截图
 ```
 
-CI 的 `e2e` 任务运行同一套测试。README 中的截图（`docs/assets/site-home.png`、`site-lab.png`、`site-workflows-lab.png`、`site-mobile.png`）就是该 `--shots` 运行从 `/Passmark/` 下的真实站点截取的，并非拼凑的示意图。
+CI 的 `e2e` 任务运行同一套测试。上方展示的 README 截图（`docs/assets/site-home.png`、`site-lab.png`、`site-workflows-lab.png`、`site-mobile.png`）由该 `--shots` 运行从 `/Passmark/` 下的真实站点重新生成，并非拼凑的示意图。站点文案变化后请重新运行，使 README 与本页始终显示当前版本。
 
 ---
 

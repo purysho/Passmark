@@ -5,7 +5,7 @@
 ![Version](https://img.shields.io/badge/version-0.0.7-6c4cf1)
 ![Unit tests](https://img.shields.io/badge/unit%20tests-63%2F63-14632f)
 ![Browser e2e](https://img.shields.io/badge/browser%20e2e-8%2F8%20(Chromium)-14632f)
-![Licence](https://img.shields.io/badge/licence-MIT%20(proposed)-555)
+![Licence](https://img.shields.io/badge/licence-MIT--NC%20(non--commercial)-555)
 
 **Teacher-first automation for your own n8n.** Fifteen importable workflows that do the sorting, validating and drafting — and stop for a human before anything consequential. Drafts only, dry-run by default, synthetic fixtures, en-GB + zh-CN docs.
 
@@ -52,7 +52,7 @@ Import any `workflows/Rxx/export.json` — arrives inactive. Gated workflows (R0
 `workflows/R01…R15/` (export, schemas, fixture, expected, manifest, README) · `shared/{schemas,code,error-workflow.json}` · `fixtures/` · `tests/unit/` (63 tests) · `tests/e2e/` (`run.mjs`, `harness.json`) · `scripts/{validate,smoke,package,generate-catalogue,n8n-code,secret-scan,deps-inventory}.mjs` · `deploy/` (`compose.yaml`, `env.example`, `migrations/001_passmark_runs.sql`, `mock-receiver/`, `README.md`) · `docs/{en,zh-CN,assets}` · SECURITY.md, `docs/en/threat-model.md`, `docs/dependency-inventory.md`, THIRD_PARTY_NOTICES.md, HANDOFF.md, CHANGELOG.md
 
 ## Licence honesty
-Passmark workflows/code: proposed MIT; the G0 dependency/licence inventory (`docs/dependency-inventory.md`) records every built-in module and pinned image — zero npm packages, plus the Playwright test harness (Apache-2.0, test-only, never shipped). **n8n is under the Sustainable Use License** — Passmark ships workflow JSON and install instructions, never n8n binaries. The demo compose references upstream images pinned by digest; it does not redistribute them. No blanket data-compliance claim; get institutional legal review before real pupil data.
+Passmark workflows/code: **MIT-NC** — the MIT licence with a non-commercial restriction ([LICENSE](LICENSE); owner sign-off 21 Dec 2026). It is a custom, source-available licence, not OSI open source: free for non-commercial use (schools and teachers included), commercial use needs a separate written licence. Copies published up to v0.0.7 remain under MIT. The G0 dependency/licence inventory (`docs/dependency-inventory.md`) records every built-in module and pinned image — zero npm packages, plus the Playwright test harness (Apache-2.0, test-only, never shipped). **n8n is under the Sustainable Use License** — Passmark ships workflow JSON and install instructions, never n8n binaries. The demo compose references upstream images pinned by digest; it does not redistribute them. No blanket data-compliance claim; get institutional legal review before real pupil data.
 
 ## Release
 `docs/release.md`: tag `v0.0.7` (== package.json) publishes `Passmark-v0.0.7.zip`; manual dispatch builds artefacts only. Gate status and what remains owner-run: [HANDOFF.md](HANDOFF.md).

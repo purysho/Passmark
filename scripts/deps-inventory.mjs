@@ -121,8 +121,8 @@ export function buildInventory() {
   lines.push(...rows);
   lines.push("", "## Passmark-authored material", "");
   lines.push("| What | Licence |", "|---|---|");
-  lines.push("| `shared/code/*.mjs`, `scripts/*.mjs`, `public/` site, `workflows/`, `tests/` | MIT (proposed — see `LICENSE`) |");
-  lines.push("| Synthetic fixtures in `fixtures/` and `workflows/*/fixture.json` | MIT (same as above); no real pupil data |");
+  lines.push("| `shared/code/*.mjs`, `scripts/*.mjs`, `public/` site, `workflows/`, `tests/` | MIT-NC — MIT with a non-commercial restriction (custom, source-available; see `LICENSE`) |");
+  lines.push("| Synthetic fixtures in `fixtures/` and `workflows/*/fixture.json` | MIT-NC (same as above); no real pupil data |");
   lines.push("", "## Not covered here", "");
   lines.push("- Your n8n instance, its database contents and any connector credentials you add — owned by your institution.");
   lines.push("- GitHub-hosted CI/Pages runners — governed by GitHub's terms.", "");

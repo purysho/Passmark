@@ -44,7 +44,7 @@ Versioning: **v0.0.x previews** until gates G1–G6 have recorded evidence, then
 
 ## v1.0.0 — Release (next drop)
 - Close the remaining owner-run evidence: G5 Part B clean install + teacher session rows, backup/restore rehearsal, the live retention check (`deploy/README.md` §7b) and a green CI `e2e` job; collect the G1/G3 evidence rows into `HANDOFF.md`.
-- Confirm the MIT licence sign-off, then tag `v1.0.0` (== `package.json`) to publish the Release archive and light up the site's download buttons.
+- Licence sign-off recorded 21 Dec 2026: **MIT-NC** (MIT + non-commercial clause; see `LICENSE`). Have counsel review the custom text, then tag `v1.0.0` (== `package.json`) to publish the Release archive and light up the site's download buttons.
 
 ## Not planned (explicit non-goals)
 Automatic grading decisions, unsupervised messaging, scraping private school platforms, storing school credentials in Git, mandatory AI subscriptions, hosting n8n or bundling n8n binaries.

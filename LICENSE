@@ -1,16 +1,23 @@
-MIT License
+MIT License with a Non-Commercial restriction (MIT-NC)
 
 Copyright (c) 2026 Passmark contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+in the Software for any non-commercial purpose, without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software for non-commercial purposes,
+and to permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.
+
+"Non-commercial" means use that is not primarily intended for or directed
+toward commercial advantage or monetary compensation, including paid hosting,
+resale, white-labelling, or inclusion of the Software in a commercial product
+or paid service. Any commercial use of the Software, in whole or in part,
+requires a separate written licence from the copyright holders.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -20,7 +27,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Note: this MIT grant covers Passmark-authored workflows and code only. The n8n
-platform itself is separately licensed under the Sustainable Use License —
-see THIRD_PARTY_NOTICES.md. This grant is proposed pending the G0 dependency
-and licence audit (docs/HANDOFF.md).
+Notes
+-----
+- This licence covers Passmark-authored workflows and code only. The n8n
+  platform itself is separately licensed under the Sustainable Use License —
+  see THIRD_PARTY_NOTICES.md.
+- MIT-NC is a custom licence (the MIT text with the grant limited to
+  non-commercial purposes). It is not an OSI-approved open-source licence;
+  Passmark is source-available.
+- Copies published before this licence took effect — up to and including
+  v0.0.7 (pushed 21 Dec 2026) — remain available under the MIT License as
+  published in LICENSE at those commits.
+- Owner licence sign-off recorded 21 Dec 2026 in HANDOFF.md. This text is not
+  legal advice; have it reviewed before relying on it.

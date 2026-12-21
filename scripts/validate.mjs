@@ -100,7 +100,18 @@ const readme=readFileSync("README.md","utf8");
 if(!readme.includes("docs/assets/site-home.png"))bad("README.md should embed docs/assets/site-home.png");
 if(!/actions\/workflows\/ci\.yml\/badge\.svg/.test(readme))bad("README.md should show the CI status badge");
 if(!readme.includes(`v${pkg.version}`))bad(`README.md should mention the current version v${pkg.version}`);
+for(const w of ["docs/en/walkthrough.md","docs/zh-CN/walkthrough.md"]){
+  const t=readFileSync(w,"utf8");
+  for(const f of ["site-home.png","site-lab.png","site-workflows-lab.png","site-mobile.png"])
+    if(!t.includes(`../assets/${f}`))bad(`${w} should embed the current README screenshot ../assets/${f}`);
+}
+// v0.0.7 — owner licence sign-off: MIT + non-commercial clause (MIT-NC), not "proposed" any more.
+const licenceText=readFileSync("LICENSE","utf8");
+if(!/non-commercial/i.test(licenceText)||/proposed pending/i.test(licenceText))bad("LICENSE should be the signed-off MIT + non-commercial (MIT-NC) text");
+if(!readme.includes("MIT-NC"))bad("README.md should state the MIT-NC licence");
+if(/MIT%20\(proposed\)|proposed MIT/i.test(readme))bad("README.md still carries the old 'proposed MIT' wording");
 const siteCopy=readFileSync("public/content.js","utf8");
+if(/proposed MIT/i.test(siteCopy))bad("public/content.js still carries the old 'proposed MIT' wording");
 if(!siteCopy.includes(`Passmark-v${pkg.version}.zip`))bad(`public/content.js should name Passmark-v${pkg.version}.zip as the release artefact`);
 if(!siteCopy.includes(`v${pkg.version}`))bad(`public/content.js should show the current version v${pkg.version}`);
 console.log(fail?`${fail} validation problem(s)`:`✓ validate: 15 workflows (generated Code nodes, approval gates, no credentials), deploy assets digest-pinned, retention defaults bounded, error workflow sanitised, zero npm dependencies, migration + recovery docs present, e2e harness pinned, walkthroughs + screenshots present`);
