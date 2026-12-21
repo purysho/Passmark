@@ -4,9 +4,9 @@ This page is the **G5 script**: a short, honest walkthrough for a teacher or tec
 seen Passmark, plus the clean-install steps on your own n8n. It is split into three parts so you can
 see exactly what has been checked for you and what only you can check on your own machine.
 
-| Part | Who runs it | Status in v0.0.7 |
+| Part | Who runs it | Status in v1.0.0 |
 |---|---|---|
-| **A. Browser walkthrough** — the built site and both labs in a real browser | Automated by `npm run test:e2e` (Playwright, test-only harness) | **Automated and passing** (8/8 checks in the v0.0.7 build) |
+| **A. Browser walkthrough** — the built site and both labs in a real browser | Automated by `npm run test:e2e` (Playwright, test-only harness) | **Automated and passing** (8/8 checks in the v1.0.0 build and in CI run #7/#8) |
 | **B. Clean install** — pinned n8n demo, import inactive, run the R05 fixture | You, on your own machine (Docker + n8n) | **Owner-run** — follow `deploy/README.md`; record the evidence row in `HANDOFF.md` |
 | **C. Teacher session** — a colleague follows Parts A + B and a short import | You, with a teacher | **Owner-run** — use the notes template below and paste the result into `HANDOFF.md` |
 
@@ -22,8 +22,10 @@ on GitHub Pages). Every step below is what the automated e2e suite checks, so yo
 as a script for a colleague.
 
 1. **Home page.** The hero reads “Passmark does the sorting. You keep the judgement.” Further down
-   there are **15 workflow cards**, the status table (current preview build, tests, gates), the FAQ
-   and the footer. Every link is relative, so the site works from a project subpath.
+   there are **15 workflow cards**, the Get it section with one-click download cards for Windows,
+   macOS and Linux (GitHub Releases links, 404 until tag `v1.0.0` publishes), the status table
+   (current release build, tests, gates), the FAQ and the footer. Every local link is relative, so
+   the site works from a project subpath; the only absolute links are the three Release downloads.
 2. **Hero buttons.** “See all 15 workflows” scrolls to the catalogue. “Try R05 → R06 → R04 live”
    opens the lab; “← Passmark home” brings you back.
 3. **Lab: R05 → R06 → R04** (`lab.html`). Press **Run R05 → R06 → R04** with the CSV as it is.
@@ -50,12 +52,12 @@ as a script for a colleague.
 8. **Phone (390 px wide).** The menu button opens and closes the navigation (Escape closes it too),
    both labs still run, and no page scrolls sideways.
 
-### What you should see (v0.0.7)
+### What you should see (v1.0.0)
 
 These are the same four screenshots the README embeds, captured from the built site served under
-`/Passmark/` by `npm run test:e2e -- --shots docs/assets` at v0.0.7 — not mock-ups.
+`/Passmark/` by `npm run test:e2e -- --shots docs/assets` at v1.0.0 — not mock-ups.
 
-| Step | What the v0.0.7 site shows |
+| Step | What the v1.0.0 site shows |
 |---|---|
 | 1 — home page (1280 px) | ![Passmark home page: “Passmark does the sorting. You keep the judgement.”](../assets/site-home.png) |
 | 3 — R05 → R06 → R04 lab, full page: 3/5 valid, +10 percentage points, two drafts marked NOT SENT | ![R05 → R06 → R04 lab result](../assets/site-lab.png) |
@@ -92,13 +94,14 @@ Docker and a live n8n are deliberately not part of the build environment, so the
 Full detail, expected output and the live retention check are in [`deploy/README.md`](../../deploy/README.md).
 
 1. Copy `deploy/env.example` to `deploy/.env` and set `DB_PASSWORD` and `N8N_ENCRYPTION_KEY`
-   (optionally `PASSMARK_R13_WEBHOOK_SIGNATURE` for R13). Never commit `deploy/.env`.
+   (optionally `PASSMARK_R13_WEBHOOK_SIGNATURE` for R13), or let the one-click launcher /
+   `sh deploy/launchers/init-env.sh` do it with random secrets. Never commit `deploy/.env`.
 2. From `deploy/`, run `docker compose up -d --build`. Images are pinned by digest and ports bind
    to `127.0.0.1` only. Run `docker compose images` and record the resolved digests.
 3. Import `shared/error-workflow.json`, then `workflows/R05/export.json`. It arrives **inactive**.
    Set the error workflow in its settings.
 4. Execute R05 manually with `workflows/R05/fixture.json` as the trigger item. Expect
-   `status: "succeeded"`, `version: "0.0.7"`, `valid.length === 2`, issues `SCORE_OUT_OF_RANGE` and
+   `status: "succeeded"`, `version: "1.0.0"`, `valid.length === 2`, issues `SCORE_OUT_OF_RANGE` and
    `BLANK_ID` — matching `workflows/R05/expected.json`.
 5. Import one gated workflow (for example `workflows/R06/export.json` or `workflows/R10/export.json`),
    run the fixture, and confirm it pauses at **Wait for approval (resume webhook)**. Resume it with
@@ -142,9 +145,12 @@ Use one 20–30 minute session with a colleague who teaches, on a machine that i
 
 ## What this does not prove
 
-- The v0.0.7 build ran `npm run test:e2e` in a disposable Linux job with Chromium headless and
-  locally fetched system libraries. The CI `e2e` job (Ubuntu runner, `npx playwright install
-  --with-deps chromium`) has not been exercised until you push `main`.
+- The v1.0.0 build ran `npm run test:e2e` in a disposable Linux job with Chromium headless and
+  locally fetched system libraries; the GitHub CI `e2e` job (`ubuntu-latest`, `npx playwright
+  install --with-deps chromium`) has also run green on `main` (runs #7 and #8, see `HANDOFF.md`).
+- The one-click launchers were **not executed** in the build workspace (no Docker there). CI
+  syntax-checks the shell scripts and runs `init-env.sh` against a temporary copy; a real launcher
+  run on Windows/macOS/Linux with Docker is still owner-run evidence — add it to the evidence log.
 - Part A covers the browser site and the pure logic copied into the labs. It does not exercise n8n
   itself; that is Part B and the G1/G3 rows in `HANDOFF.md`.
 - A clean install being reproducible once is evidence, not a guarantee for every n8n version — the

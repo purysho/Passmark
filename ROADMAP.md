@@ -1,8 +1,15 @@
 # Passmark roadmap
 
-Versioning: **v0.0.x previews** until gates G1–G6 have recorded evidence, then **v1.0.0** (technical doc §7/§8). Each drop is a clean source ZIP; the owner extracts, pushes `main`, CI is the authority.
+Versioning: **v0.0.1–v0.0.7 previews**, then **v1.0.0** (technical doc §7/§8). Each drop is a clean source ZIP; the owner extracts, pushes `main`, CI is the authority.
 
-## v0.0.7 — “Browser e2e, README screenshots, teacher walkthrough” (this drop)
+## v1.0.0 — “One-click bundles” (this drop)
+- **OS bundles:** `npm run package:os` (`scripts/package-os.mjs`) builds `Passmark-Windows.zip`, `Passmark-macOS.tar.gz` and `Passmark-Linux.tar.gz`, each extracting to a single `Passmark/` folder with a launcher and a version-substituted `START-HERE.txt`, plus a release-level `SHA256SUMS.txt` covering all four assets including `Passmark-v1.0.0.zip`. Fixed mtime + sorted entries; exec bits set on the POSIX launchers.
+- **Launchers (`deploy/launchers/`):** Windows `Start-Passmark.cmd` + `init-env.ps1`, macOS `Start-Passmark.command`, Linux `start-passmark.sh`, shared `init-env.sh`. Each checks for Docker, creates `deploy/.env` with random secrets only if missing, runs `docker compose up -d --build` and opens `http://127.0.0.1:5678`. Unsigned scripts; Docker still required (Passmark does not bundle Docker or n8n). Not executed in the build workspace — CI syntax-checks them and exercises `init-env.sh`.
+- **Download buttons:** README badges in the Scatter style (Windows/macOS/Linux) pointing at `releases/latest/download/<asset>` with the pending-status note, plus one-click download cards on the Pages site. Release first, buttons second: all links return 404 until the `v1.0.0` tag publishes the Release.
+- **Release workflow:** verifies the zip, both tarballs, the single `Passmark/` root, executable bits and `SHA256SUMS.txt`, then publishes all five assets on a `v*` tag (`workflow_dispatch` builds only).
+- **Gates:** G6 includes the OS bundles; GitHub CI runs #7 and #8 were green (21 Dec 2026). Still owner-run and not recorded in `HANDOFF.md`: G5 Part B/C, backup/restore rehearsal, §7b live retention check, a real launcher run with Docker, and counsel review of the MIT-NC text.
+
+## v0.0.7 — “Browser e2e, README screenshots, teacher walkthrough”
 - **G6 — Playwright e2e:** `tests/e2e/run.mjs` (`npm run test:e2e`) runs 8 checks in headless Chromium against `public/` served under `/Passmark/`: home render, hero/nav/lab navigation, R05→R06→R04 happy path, zh-CN drafts, all 12 workflow-lab workflows, R13 redaction/unauthenticated behaviour, R07 sensitive-note gate, and a 390 px phone pass (menu, labs, no horizontal overflow). Any console error, page error, failed request, HTTP ≥ 400 or request outside `/Passmark/` fails the run. Playwright is a test-only harness pinned in `tests/e2e/harness.json` (1.66.1, Apache-2.0), installed with `--no-save`; the toolkit still has zero npm packages, and the inventory lists the harness separately. CI gains an `e2e` job (with `--with-deps chromium`) that also checks the manifests were not modified.
 - **Screenshots:** `npm run test:e2e -- --shots docs/assets` writes `site-home.png`, `site-lab.png`, `site-workflows-lab.png` and `site-mobile.png` from the real site; README embeds them with badges for CI, Pages, version, unit tests, e2e and licence.
 - **G5 — teacher walkthrough:** `docs/en/walkthrough.md` + `docs/zh-CN/walkthrough.md`: Part A browser walkthrough (automated), Part B clean install on your own n8n (owner-run), Part C teacher session script and evidence table for `HANDOFF.md`.
@@ -42,9 +49,9 @@ Versioning: **v0.0.x previews** until gates G1–G6 have recorded evidence, then
 ## v0.0.1 — initial public push
 - 15 workflow directories, R05→R06→R04 core + tests, validate/package scripts, Docker loopback demo, bilingual quickstarts, CI + tag-only release workflow.
 
-## v1.0.0 — Release (next drop)
-- Close the remaining owner-run evidence: G5 Part B clean install + teacher session rows, backup/restore rehearsal, the live retention check (`deploy/README.md` §7b) and a green CI `e2e` job; collect the G1/G3 evidence rows into `HANDOFF.md`.
-- Licence sign-off recorded 21 Dec 2026: **MIT-NC** (MIT + non-commercial clause; see `LICENSE`). Have counsel review the custom text, then tag `v1.0.0` (== `package.json`) to publish the Release archive and light up the site's download buttons.
+## Open after v1.0.0 (owner-run evidence)
+- Close the remaining owner-run evidence in `HANDOFF.md`: G5 Part B clean install + Part C teacher session rows, backup/restore rehearsal, the live retention check (`deploy/README.md` §7b), and a real run of each one-click launcher on Windows/macOS/Linux with Docker.
+- Licence sign-off recorded 21 Dec 2026: **MIT-NC** (MIT + non-commercial clause; see `LICENSE`). Have counsel review the custom text.
 
 ## Not planned (explicit non-goals)
 Automatic grading decisions, unsupervised messaging, scraping private school platforms, storing school credentials in Git, mandatory AI subscriptions, hosting n8n or bundling n8n binaries.

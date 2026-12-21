@@ -84,14 +84,22 @@ test("home: heading, 15 workflow cards, v" + VERSION + " status, FAQ, footer and
   assert((await page.locator("#nav .nav-links a").count()) >= 4, "nav links missing");
   assert((await page.locator(".hero-art .art").count()) >= 3, "hero artwork missing");
   const text = await page.locator("body").innerText();
-  for (const s of [`Passmark-v${VERSION}.zip`, `Preview build v${VERSION}`, "docs/en/recovery.md", "docs/zh-CN/recovery.md", `Tag v${VERSION}`]) {
+  for (const s of [`Passmark-v${VERSION}.zip`, `Release build v${VERSION}`, "docs/en/recovery.md", "docs/zh-CN/recovery.md", `Tag v${VERSION}`]) {
     assert(text.includes(s), `home copy missing: ${s}`);
   }
+  const lowerText = text.toLowerCase();
+  for (const s of ["download for windows", "download for macos", "download for linux"]) {
+    assert(lowerText.includes(s), `home copy missing: ${s}`);
+  }
   assert(!text.includes("v0.0.5.zip"), "stale release name on the home page");
+  const DOWNLOAD = "https://github.com/purysho/Passmark/releases/latest/download/";
   const hrefs = await page.locator("a[href]").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   assert(hrefs.includes("lab.html") && hrefs.includes("lab-workflows.html"), "lab links missing");
+  for (const asset of ["Passmark-Windows.zip", "Passmark-macOS.tar.gz", "Passmark-Linux.tar.gz"]) {
+    assert(hrefs.includes(DOWNLOAD + asset), `one-click download link missing: ${asset}`);
+  }
   for (const h of hrefs) {
-    assert(h.startsWith("#") || (!h.startsWith("/") && !/^[a-z]+:/i.test(h)), `non-relative link on the home page: ${h}`);
+    assert(h.startsWith("#") || h.startsWith(DOWNLOAD) || (!h.startsWith("/") && !/^[a-z]+:/i.test(h)), `non-relative link on the home page: ${h}`);
   }
 });
 

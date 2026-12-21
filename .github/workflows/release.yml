@@ -16,23 +16,49 @@ jobs:
           PKG=$(node -p "require('./package.json').version")
           TAG=${GITHUB_REF_NAME#v}
           [ "$PKG" = "$TAG" ] || { echo "tag $TAG != package $PKG"; exit 1; }
-      - run: npm test && npm run check:site && npm run validate && npm run smoke && npm run package
-      - name: Verify archive before publish
+      - run: npm test && npm run check:site && npm run validate && npm run smoke && npm run package && npm run package:os
+      - name: Verify archives before publish
         run: |
           VER=$(node -p "require('./package.json').version")
-          ZIP="Passmark-v$VER.zip"
-          ZIP="$ZIP" python3 - <<'PY'
-          import os, zipfile
-          z=zipfile.ZipFile(os.environ['ZIP']); assert z.testzip() is None
-          print('zip integrity OK', os.environ['ZIP'], len(z.namelist()), 'entries')
+          VER="$VER" python3 - <<'PY'
+          import os, zipfile, tarfile, hashlib, re
+          ver = os.environ['VER']
+          z = zipfile.ZipFile(f'Passmark-v{ver}.zip'); assert z.testzip() is None
+          print('zip integrity OK', f'Passmark-v{ver}.zip', len(z.namelist()), 'entries')
+          with zipfile.ZipFile('Passmark-Windows.zip') as z:
+              assert z.testzip() is None
+              names = z.namelist()
+              assert all(n.startswith('Passmark/') for n in names), 'Windows zip must extract to Passmark/'
+              assert 'Passmark/Start-Passmark.cmd' in names and 'Passmark/START-HERE.txt' in names
+              print('zip integrity OK Passmark-Windows.zip', len(names), 'entries')
+          for name, exe in (('Passmark-macOS.tar.gz', 'Passmark/Start-Passmark.command'), ('Passmark-Linux.tar.gz', 'Passmark/start-passmark.sh')):
+              with tarfile.open(name, 'r:gz') as t:
+                  members = {m.name: m for m in t.getmembers()}
+                  assert all(n.startswith('Passmark') for n in members), name + ' must extract to Passmark/'
+                  assert exe in members, name + ' missing launcher'
+                  assert members[exe].mode & 0o111, name + ' launcher not executable'
+                  assert members['Passmark/deploy/launchers/init-env.sh'].mode & 0o111, name + ' init-env.sh not executable'
+                  assert 'Passmark/START-HERE.txt' in members
+                  print('tar integrity OK', name, len(members), 'entries')
+          lines = [l.split() for l in open('SHA256SUMS.txt').read().strip().splitlines()]
+          assets = [f'Passmark-v{ver}.zip', 'Passmark-Windows.zip', 'Passmark-macOS.tar.gz', 'Passmark-Linux.tar.gz']
+          assert [l[1] for l in lines] == assets, 'SHA256SUMS.txt must list the four assets'
+          for h, a in lines:
+              assert hashlib.sha256(open(a, 'rb').read()).hexdigest() == h, 'checksum mismatch: ' + a
+          print('SHA256SUMS.txt OK', len(lines), 'assets')
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: passmark-release-zip
-          path: Passmark-v*.zip
+          name: passmark-release-assets
+          path: |
+            Passmark-v*.zip
+            Passmark-Windows.zip
+            Passmark-macOS.tar.gz
+            Passmark-Linux.tar.gz
+            SHA256SUMS.txt
       - name: Publish Release (tags only)
         if: startsWith(github.ref, 'refs/tags/')
         env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
         run: |
           VER=$(node -p "require('./package.json').version")
-          gh release create "$GITHUB_REF_NAME" "Passmark-v$VER.zip" --title "Passmark $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" "Passmark-v$VER.zip" "Passmark-Windows.zip" "Passmark-macOS.tar.gz" "Passmark-Linux.tar.gz" "SHA256SUMS.txt" --title "Passmark $GITHUB_REF_NAME" --generate-notes

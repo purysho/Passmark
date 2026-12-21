@@ -19,7 +19,7 @@ function el(tag, props = {}, ...kids) {
 
 const has = (v) => (Array.isArray(v) ? v.length > 0 : v && typeof v === "object" ? Object.keys(v).length > 0 : Boolean(v));
 const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-const link = (l, cls) => el("a", { class: cls, href: l.href || "#" }, l.label);
+const link = (l, cls) => el("a", { class: cls, href: l.href || "#", ...(/^https?:/i.test(l.href || "") ? { target: "_blank", rel: "noopener noreferrer" } : {}) }, l.label);
 const pad = (n) => String(n).padStart(2, "0");
 
 // "Plain and *highlighted* words" becomes text with <em> around the starred part. A short highlight stays on one line.

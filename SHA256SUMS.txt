@@ -1,0 +1,4 @@
+9fdf8888de8a6fc7a9707ff4988675d16f39074fc625c768716b6985c42d37f2  Passmark-v1.0.0.zip
+48a7dbc96e982615ae95cedf6aed8c2d36d39eb23c83ccadc3e391a67111ee69  Passmark-Windows.zip
+0ee06b7ee1a8aaca64460ec9ed3bf6f79f5b021d01530be7350e7b9155343de8  Passmark-macOS.tar.gz
+5433a76b410f4fcc19a4603c9a96b6e938a1c8039a081bf3ba1e1c4fb821c241  Passmark-Linux.tar.gz

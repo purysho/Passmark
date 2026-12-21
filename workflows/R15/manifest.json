@@ -1,7 +1,7 @@
 {
   "id": "R15",
   "name": "Workload reporter",
-  "version": "0.0.7",
+  "version": "1.0.0",
   "trigger": "weekly",
   "approval": "none (report only)",
   "sensitivity": "internal",

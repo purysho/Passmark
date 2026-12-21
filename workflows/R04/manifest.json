@@ -1,7 +1,7 @@
 {
   "id": "R04",
   "name": "Parent communication",
-  "version": "0.0.7",
+  "version": "1.0.0",
   "trigger": "manual",
   "approval": "recipient-check",
   "sensitivity": "personal",

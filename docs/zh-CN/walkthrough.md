@@ -2,9 +2,9 @@
 
 本页是 **G5 脚本**：面向从未见过 Passmark 的教师或技术人员的简短走查，以及在你自己 n8n 上的干净安装步骤。分为三部分，清楚区分哪些已替你验证、哪些只能由你在自己的机器上验证。
 
-| 部分 | 由谁执行 | v0.0.7 状态 |
+| 部分 | 由谁执行 | v1.0.0 状态 |
 |---|---|---|
-| **A. 浏览器走查** —— 在真实浏览器中检查站点与两个实验室 | 由 `npm run test:e2e` 自动执行（Playwright，仅测试用） | **已自动化并通过**（v0.0.7 构建中 8/8） |
+| **A. 浏览器走查** —— 在真实浏览器中检查站点与两个实验室 | 由 `npm run test:e2e` 自动执行（Playwright，仅测试用） | **已自动化并通过**（v1.0.0 构建中 8/8；CI 第 #7、#8 次运行同样通过） |
 | **B. 干净安装** —— 固定版本的 n8n 演示、未激活导入、运行 R05 示例 | 你，在自己的机器上（需要 Docker 与 n8n） | **由仓库所有者执行** —— 按 `deploy/README.md` 操作，并把证据行记入 `HANDOFF.md` |
 | **C. 教师试用** —— 同事按 A、B 两部分操作并完成一次导入 | 你与一位教师 | **由仓库所有者执行** —— 使用下方记录模板并把结果粘贴到 `HANDOFF.md` |
 
@@ -16,7 +16,7 @@
 
 打开公开站点（或在本地以 `/Passmark/` 前缀提供 `public/`，与 GitHub Pages 一致）。以下每一步都是自动 e2e 测试检查的内容，可以直接作为给同事的脚本。
 
-1. **首页。** 主标题为 “Passmark does the sorting. You keep the judgement.”；向下有 **15 张工作流卡片**、状态表（当前预览版本、测试数、门槛）、常见问题与页脚。所有链接都是相对路径，因此站点可以从项目子路径访问。
+1. **首页。** 主标题为 “Passmark does the sorting. You keep the judgement.”；向下有 **15 张工作流卡片**、“Get it” 区域中的 Windows、macOS、Linux 一键下载卡片（指向 GitHub Releases，在 `v1.0.0` 标签发布前返回 404）、状态表（当前发布版本、测试数、门槛）、常见问题与页脚。本地链接都是相对路径，因此站点可以从项目子路径访问；仅有的绝对链接是三个 Release 下载地址。
 2. **主按钮。** “See all 15 workflows” 滚动到目录；“Try R05 → R06 → R04 live” 打开实验室；“← Passmark home” 返回首页。
 3. **实验室：R05 → R06 → R04**（`lab.html`）。保持 CSV 不变，点击 **Run R05 → R06 → R04**，应看到：
    - `R05 result: 3/5 valid, 2 row(s) flagged`，问题代码为 `SCORE_OUT_OF_RANGE`（12/10）和 `BLANK_ID`（缺少学号的行）；
@@ -29,11 +29,11 @@
 7. **R07 代课包。** 不勾选时运行：备注内容不出现，只返回被排除的数量（`sensitiveIncluded: false`）。勾选明确授权后再次运行：备注被纳入教师使用的代课包（`sensitiveIncluded: true`），结果仍然只是复制计划。
 8. **手机（宽 390 px）。** 菜单按钮可以打开/关闭导航（Esc 也可关闭），两个实验室仍可运行，页面不会横向滚动。
 
-### 应看到的结果（v0.0.7）
+### 应看到的结果（v1.0.0）
 
-以下四张截图与 README 中嵌入的相同，由 `npm run test:e2e -- --shots docs/assets` 在 v0.0.7 从 `/Passmark/` 下的真实站点截取，并非拼凑的示意图。
+以下四张截图与 README 中嵌入的相同，由 `npm run test:e2e -- --shots docs/assets` 在 v1.0.0 从 `/Passmark/` 下的真实站点截取，并非拼凑的示意图。
 
-| 步骤 | v0.0.7 站点应显示的内容 |
+| 步骤 | v1.0.0 站点应显示的内容 |
 |---|---|
 | 1 —— 首页（1280 px） | ![Passmark 首页：“Passmark does the sorting. You keep the judgement.”](../assets/site-home.png) |
 | 3 —— R05 → R06 → R04 实验室整页：3/5 有效、+10 个百分点、两封标注 NOT SENT 的草稿 | ![R05 → R06 → R04 实验室结果](../assets/site-lab.png) |
@@ -62,10 +62,10 @@ CI 的 `e2e` 任务运行同一套测试。上方展示的 README 截图（`docs
 
 构建环境刻意不包含 Docker 和运行中的 n8n，因此这些步骤需要你亲自完成。完整说明、预期输出与在线数据保留检查见 [`deploy/README.md`](../../deploy/README.md)。
 
-1. 复制 `deploy/env.example` 为 `deploy/.env`，设置 `DB_PASSWORD` 和 `N8N_ENCRYPTION_KEY`（可选 `PASSMARK_R13_WEBHOOK_SIGNATURE` 供 R13 使用）。不要把 `deploy/.env` 提交到 Git。
+1. 复制 `deploy/env.example` 为 `deploy/.env`，设置 `DB_PASSWORD` 和 `N8N_ENCRYPTION_KEY`（可选 `PASSMARK_R13_WEBHOOK_SIGNATURE` 供 R13 使用）；也可以让一键启动脚本或 `sh deploy/launchers/init-env.sh` 自动生成随机密钥。不要把 `deploy/.env` 提交到 Git。
 2. 在 `deploy/` 目录运行 `docker compose up -d --build`。镜像按摘要固定，端口只绑定 `127.0.0.1`。运行 `docker compose images` 并记录解析出的镜像摘要。
 3. 先导入 `shared/error-workflow.json`，再导入 `workflows/R05/export.json`（导入后为**未激活**），并在设置中选择错误工作流。
-4. 以 `workflows/R05/fixture.json` 作为触发项手动执行 R05。应得到 `status: "succeeded"`、`version: "0.0.7"`、`valid.length === 2`，问题为 `SCORE_OUT_OF_RANGE` 与 `BLANK_ID`，与 `workflows/R05/expected.json` 一致。
+4. 以 `workflows/R05/fixture.json` 作为触发项手动执行 R05。应得到 `status: "succeeded"`、`version: "1.0.0"`、`valid.length === 2`，问题为 `SCORE_OUT_OF_RANGE` 与 `BLANK_ID`，与 `workflows/R05/expected.json` 一致。
 5. 再导入一个需审批的工作流（如 `workflows/R06/export.json` 或 `workflows/R10/export.json`），运行示例，确认它停在 **Wait for approval (resume webhook)**。用暂存项中的 `{approve, actor, runId, payloadHash, expiresAt}` 恢复执行；然后把 `payloadHash` 改掉再试一次，确认结果为 `rejected`（`APPROVAL_INVALID`）。
 6. 在下表记录 `n8n --version`、镜像摘要、任何偏差以及日期。
 
@@ -99,6 +99,7 @@ CI 的 `e2e` 任务运行同一套测试。上方展示的 README 截图（`docs
 
 ## 本页不能证明的事项
 
-- v0.0.7 构建在一次性 Linux 任务中用无头 Chromium 和本地获取的系统库运行了 `npm run test:e2e`。CI 的 `e2e` 任务（Ubuntu 运行器、`npx playwright install --with-deps chromium`）在你推送 `main` 之前尚未实际执行。
+- v1.0.0 构建在一次性 Linux 任务中用无头 Chromium 和本地获取的系统库运行了 `npm run test:e2e`；GitHub CI 的 `e2e` 任务（Ubuntu 运行器、`npx playwright install --with-deps chromium`）也已在 `main` 上通过（第 #7、#8 次运行，见 `HANDOFF.md`）。
+- 一键启动脚本**未在构建工作区中实际执行**（该环境没有 Docker）。CI 只检查 shell 语法，并在临时副本上运行 `init-env.sh`；在 Windows/macOS/Linux 上配合 Docker 真实运行启动脚本仍属于由仓库所有者执行的证据——请补记到证据日志。
 - A 部分覆盖浏览器站点与复制到实验室中的纯逻辑，不涉及 n8n 本身；那属于 B 部分和 `HANDOFF.md` 中的 G1/G3 行。
 - 一次可复现的干净安装是证据，而不是对每个 n8n 版本的保证——这些导出面向 n8n ≥ 1.70.0。

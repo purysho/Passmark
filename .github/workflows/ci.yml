@@ -17,20 +17,61 @@ jobs:
       - run: npm run audit:deps -- --check
       - name: Mock receiver compiles (no bytecode in repo)
         run: python3 -c "import py_compile; py_compile.compile('deploy/mock-receiver/mock_receiver.py', cfile='/tmp/mock_receiver.pyc', doraise=True); print('mock_receiver.py OK')"
+      - name: Launchers parse and init-env.sh creates a random deploy/.env (never overwrites)
+        run: |
+          for f in deploy/launchers/init-env.sh deploy/launchers/macos/Start-Passmark.command deploy/launchers/linux/start-passmark.sh; do sh -n "$f"; done
+          TMP=$(mktemp -d); cp -r deploy "$TMP/deploy"
+          sh "$TMP/deploy/launchers/init-env.sh"
+          test -f "$TMP/deploy/.env"
+          grep -q '^DB_PASSWORD=[0-9a-f]\{48\}$' "$TMP/deploy/.env"
+          grep -q '^N8N_ENCRYPTION_KEY=[0-9a-f]\{64\}$' "$TMP/deploy/.env"
+          grep -q '^PASSMARK_R13_WEBHOOK_SIGNATURE=[0-9a-f]\{64\}$' "$TMP/deploy/.env"
+          ! grep -qi 'change-me' "$TMP/deploy/.env"
+          before=$(sha256sum "$TMP/deploy/.env" | cut -d' ' -f1)
+          sh "$TMP/deploy/launchers/init-env.sh"
+          after=$(sha256sum "$TMP/deploy/.env" | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "launcher init-env OK (random secrets, no overwrite)"
       - run: npm run package
-      - name: Assert archive (playbook §9)
+      - run: npm run package:os
+      - name: Assert release archives (playbook §9)
         run: |
           VER=$(node -p "require('./package.json').version")
           ZIP="Passmark-v$VER.zip"
-          echo "inspecting $ZIP"
+          echo "inspecting $ZIP + OS bundles"
           ZIP="$ZIP" python3 - <<'PY'
-          import os, zipfile
+          import os, zipfile, tarfile, hashlib
           z=zipfile.ZipFile(os.environ['ZIP']); n=z.namelist()
           assert z.testzip() is None
-          assert not [x for x in n if any(s in x for s in ['node_modules','dist/','wrangler','freecode','.env']) or x.endswith('/.env')], 'forbidden in zip'
-          must=['workflows/R05/export.json','shared/code/core.mjs','SHA256SUMS.txt','HANDOFF.md','SECURITY.md','ROADMAP.md','CHANGELOG.md','LICENSE','docs/en/threat-model.md','docs/en/recovery.md','docs/zh-CN/recovery.md','docs/dependency-inventory.md','scripts/secret-scan.mjs','scripts/deps-inventory.mjs','tests/unit/security.test.js','docs/en/walkthrough.md','docs/zh-CN/walkthrough.md','docs/assets/site-home.png','docs/assets/site-lab.png','docs/assets/site-workflows-lab.png','docs/assets/site-mobile.png','tests/e2e/run.mjs','tests/e2e/harness.json']
+          forbid=['node_modules','dist/','wrangler','freecode','.env','__pycache__','.pyc']
+          assert not [x for x in n if any(s in x for s in forbid) or x.endswith('/.env') or x.endswith('.zip')], 'forbidden in zip'
+          must=['workflows/R05/export.json','shared/code/core.mjs','SHA256SUMS.txt','HANDOFF.md','SECURITY.md','ROADMAP.md','CHANGELOG.md','LICENSE','docs/en/threat-model.md','docs/en/recovery.md','docs/zh-CN/recovery.md','docs/dependency-inventory.md','scripts/secret-scan.mjs','scripts/deps-inventory.mjs','scripts/package-os.mjs','tests/unit/security.test.js','docs/en/walkthrough.md','docs/zh-CN/walkthrough.md','docs/assets/site-home.png','docs/assets/site-lab.png','docs/assets/site-workflows-lab.png','docs/assets/site-mobile.png','tests/e2e/run.mjs','tests/e2e/harness.json','deploy/launchers/windows/Start-Passmark.cmd','deploy/launchers/windows/init-env.ps1','deploy/launchers/macos/Start-Passmark.command','deploy/launchers/linux/start-passmark.sh','deploy/launchers/init-env.sh','deploy/launchers/START-HERE.txt']
           assert not [m for m in must if m not in n and not any(x.endswith('/'+m) for x in n)], 'missing in zip'
-          print('archive OK', len(n), 'entries')
+          print('source archive OK', len(n), 'entries')
+          # OS bundles: extract to a single Passmark/ folder, launcher + START-HERE at root
+          with zipfile.ZipFile('Passmark-Windows.zip') as z:
+              assert z.testzip() is None
+              names=z.namelist()
+              assert all(x.startswith('Passmark/') for x in names), 'Windows zip must extract to Passmark/'
+              assert 'Passmark/Start-Passmark.cmd' in names and 'Passmark/START-HERE.txt' in names and 'Passmark/deploy/compose.yaml' in names
+              assert not [x for x in names if any(s in x for s in forbid) or x.endswith('/.env') or x.endswith('.zip')], 'forbidden in Windows zip'
+              here=z.read('Passmark/START-HERE.txt').decode()
+              assert '{{VERSION}}' not in here, 'START-HERE.txt version placeholder left unreplaced'
+              print('Windows bundle OK', len(names), 'entries')
+          for name, exe in (('Passmark-macOS.tar.gz','Passmark/Start-Passmark.command'),('Passmark-Linux.tar.gz','Passmark/start-passmark.sh')):
+              with tarfile.open(name, 'r:gz') as t:
+                  members={m.name: m for m in t.getmembers()}
+                  assert all(x.startswith('Passmark') for x in members), name+' must extract to Passmark/'
+                  assert exe in members and members[exe].mode & 0o111, name+' launcher missing or not executable'
+                  assert 'Passmark/deploy/launchers/init-env.sh' in members and members['Passmark/deploy/launchers/init-env.sh'].mode & 0o111, name+' init-env.sh not executable'
+                  assert 'Passmark/START-HERE.txt' in members and 'Passmark/deploy/compose.yaml' in members
+                  assert not [x for x in members if any(s in x for s in forbid) or x.endswith('/.env') or x.endswith('.zip')], 'forbidden in '+name
+                  print(name, 'OK', len(members), 'entries')
+          lines=[l.split() for l in open('SHA256SUMS.txt').read().strip().splitlines()]
+          assert len(lines)==4, 'SHA256SUMS.txt must list the four release assets'
+          for h,a in lines:
+              assert hashlib.sha256(open(a,'rb').read()).hexdigest()==h, 'checksum mismatch: '+a
+          print('SHA256SUMS.txt OK', len(lines), 'assets')
           PY
 
   e2e:

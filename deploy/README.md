@@ -1,19 +1,22 @@
-# Passmark local demo & n8n runbook (v0.0.7)
+# Passmark local demo & n8n runbook (v1.0.0)
 
 This folder is the **loopback-only demo** for Passmark: a pinned n8n instance, PostgreSQL with the
 idempotency schema, and a tiny mock receiver. Nothing here is hosted or exposed beyond `127.0.0.1`.
 
-> **Honesty first.** The v0.0.7 build verified everything that can be checked without n8n: the
+> **Honesty first.** The v1.0.0 build verified everything that can be checked without n8n: the
 > inlined Code-node JavaScript is executed by `tests/unit/n8n-code.test.js`, security and recovery
 > helpers by `tests/unit/security.test.js` (63/63 tests in total), the browser site and labs by the
 > Playwright e2e suite (`npm run test:e2e`, 8/8 checks), the exports pass `validate` and
-> `npm run secret-scan`, the dependency inventory matches (`npm run audit:deps -- --check`), and the
+> `npm run secret-scan`, the dependency inventory matches (`npm run audit:deps -- --check`), the
+> OS bundles are built and asserted by `npm run package:os`, and the
 > images are pinned by real Docker Hub digests. **Importing the exports into a clean n8n instance
 > has not been run by the build** — that is exactly what this runbook produces (gates **G1** and
-> **G3**), and it is how the v0.0.6 retention settings can be checked. The teacher walkthrough
+> **G3**), and it is how the retention settings can be checked. The teacher walkthrough
 > (`docs/en/walkthrough.md`, `docs/zh-CN/walkthrough.md`) wraps these steps into the G5 script.
 > Record the result, with the date and `n8n --version`, in `HANDOFF.md`; do not mark G1/G3 done
-> until you have run these steps yourself.
+> until you have run these steps yourself. The one-click launchers themselves were not executed in
+> this workspace either (no Docker here) — CI only syntax-checks them and runs `init-env.sh`; the
+> `docker compose` step they call is the same one documented below.
 
 ## Files
 
@@ -21,8 +24,24 @@ idempotency schema, and a tiny mock receiver. Nothing here is hosted or exposed 
 |---|---|
 | `compose.yaml` | n8n `1.70.0` + PostgreSQL `16-alpine` + mock receiver, all digest-pinned, loopback ports only |
 | `env.example` | Copy to `.env`; never commit `.env` |
+| `launchers/` | One-click launchers: `windows/Start-Passmark.cmd` (+ `init-env.ps1`), `macos/Start-Passmark.command`, `linux/start-passmark.sh`, shared `init-env.sh`, `START-HERE.txt` |
 | `migrations/001_passmark_runs.sql` | `passmark.runs` (unique `(tenant_id, workflow_id, idempotency_key)`) + `passmark.dead_letter` |
 | `mock-receiver/` | Python stdlib mock destination: hashes POST bodies and discards them (metadata + sha256 only) |
+
+## 0. One-click launchers (optional)
+
+The OS downloads on the GitHub Release add a launcher at the top of the `Passmark/` folder:
+
+- **Windows:** double-click `Start-Passmark.cmd` (it calls `windows/init-env.ps1` via PowerShell if `deploy\.env` is missing).
+- **macOS:** double-click `Start-Passmark.command` (right-click → Open the first time if Gatekeeper warns).
+- **Linux:** run `./start-passmark.sh` in a terminal.
+
+Each launcher checks that `docker` is on the PATH, creates `deploy/.env` from `deploy/env.example`
+with fresh random secrets **only if `.env` is missing** (never overwrites), runs
+`docker compose up -d --build` inside `deploy/`, and opens <http://127.0.0.1:5678>. They are
+short, unsigned scripts — read them first if you like; they do nothing else and download nothing
+except the pinned Docker images. Without Docker, use the manual steps below. To create `.env`
+yourself without Docker: `sh deploy/launchers/init-env.sh`.
 
 ## 1. Configure
 
@@ -86,7 +105,7 @@ replace the manual trigger's output by pinning this JSON (or edit `Validate enve
 paste the contents of `workflows/R05/fixture.json` as the trigger item JSON and execute again.
 Expected final item (Build result node):
 
-- `status: "succeeded"`, `version: "0.0.7"`
+- `status: "succeeded"`, `version: "1.0.0"`
 - `result.valid.length === 2`, `result.issues` codes `SCORE_OUT_OF_RANGE` (row 2) and `BLANK_ID` (row 3)
 - matches `workflows/R05/expected.json` semantically
 

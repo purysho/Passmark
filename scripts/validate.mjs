@@ -114,5 +114,21 @@ const siteCopy=readFileSync("public/content.js","utf8");
 if(/proposed MIT/i.test(siteCopy))bad("public/content.js still carries the old 'proposed MIT' wording");
 if(!siteCopy.includes(`Passmark-v${pkg.version}.zip`))bad(`public/content.js should name Passmark-v${pkg.version}.zip as the release artefact`);
 if(!siteCopy.includes(`v${pkg.version}`))bad(`public/content.js should show the current version v${pkg.version}`);
-console.log(fail?`${fail} validation problem(s)`:`✓ validate: 15 workflows (generated Code nodes, approval gates, no credentials), deploy assets digest-pinned, retention defaults bounded, error workflow sanitised, zero npm dependencies, migration + recovery docs present, e2e harness pinned, walkthroughs + screenshots present`);
+if(!siteCopy.includes(`Release build v${pkg.version}`))bad(`public/content.js should show Release build v${pkg.version}`);
+// v1.0.0 — one-click OS bundles: launchers present, package:os wired, README + site carry the download buttons.
+for(const f of ["deploy/launchers/windows/Start-Passmark.cmd","deploy/launchers/windows/init-env.ps1","deploy/launchers/macos/Start-Passmark.command","deploy/launchers/linux/start-passmark.sh","deploy/launchers/init-env.sh","deploy/launchers/START-HERE.txt","scripts/package-os.mjs"])
+  if(!existsSync(f))bad(`missing ${f}`);
+if(!/package-os\.mjs/.test(pkg.scripts?.["package:os"]||""))bad("package.json package:os must run scripts/package-os.mjs");
+if(!/package-os\.mjs/.test(pkg.scripts?.typecheck||""))bad("package.json typecheck must syntax-check scripts/package-os.mjs");
+if(!readFileSync("deploy/launchers/START-HERE.txt","utf8").includes("{{VERSION}}"))bad("deploy/launchers/START-HERE.txt should carry the {{VERSION}} placeholder (replaced by package-os.mjs)");
+for(const [os,asset] of [["Windows","Passmark-Windows.zip"],["macOS","Passmark-macOS.tar.gz"],["Linux","Passmark-Linux.tar.gz"]]){
+  if(!readme.includes(`Download%20for%20${os}`))bad(`README.md should carry the one-click ${os} download badge`);
+  if(!readme.includes(`https://github.com/purysho/Passmark/releases/latest/download/${asset}`))bad(`README.md ${os} download button should point at releases/latest/download/${asset}`);
+  if(!siteCopy.includes(`https://github.com/purysho/Passmark/releases/latest/download/${asset}`))bad(`public/content.js should link the ${os} download (${asset})`);
+}
+if(!/return 404 until/i.test(readme))bad("README.md should state that download links return 404 until the tag publishes the Release");
+if(!readme.includes("SHA256SUMS.txt"))bad("README.md should mention SHA256SUMS.txt");
+const relYml=readFileSync(".github/workflows/release.yml","utf8");
+if(!relYml.includes("package:os")||!relYml.includes("Passmark-Windows.zip")||!relYml.includes("Passmark-Linux.tar.gz")||!relYml.includes("SHA256SUMS.txt"))bad("release.yml should build and publish the OS bundles + SHA256SUMS.txt");
+console.log(fail?`${fail} validation problem(s)`:`✓ validate: 15 workflows (generated Code nodes, approval gates, no credentials), deploy assets digest-pinned, retention defaults bounded, error workflow sanitised, zero npm dependencies, migration + recovery docs present, e2e harness pinned, walkthroughs + screenshots present, OS launchers + download buttons present`);
 process.exit(fail?1:0);

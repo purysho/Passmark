@@ -1,0 +1,30 @@
+Passmark v{{VERSION}} — start here
+===================================
+
+This folder is the Passmark teacher-first n8n toolkit: 15 importable workflows, schemas,
+synthetic fixtures, tests, the browser labs and bilingual docs. The local demo runs on your
+own machine at http://127.0.0.1:5678 and binds to loopback only.
+
+ONE-CLICK START
+  Needs Docker Desktop (Windows / macOS) or Docker Engine with Compose v2 (Linux).
+  Passmark does not bundle Docker or n8n.
+    1. Install and start Docker: https://www.docker.com/products/docker-desktop/
+    2. Run the launcher for this computer:
+         Windows : Start-Passmark.cmd    (double-click)
+         macOS   : Start-Passmark.command (double-click; right-click > Open the first time if macOS warns)
+         Linux   : ./start-passmark.sh   (run in a terminal from this folder)
+    3. The launcher creates deploy/.env with fresh random secrets if it is missing, starts the
+       demo with "docker compose up -d --build" and opens http://127.0.0.1:5678.
+       The first run pulls images and can take a few minutes.
+    4. In n8n: Workflows > Import from File, pick workflows/R05/export.json. It arrives
+       inactive. Full steps: docs/en/quickstart.md (中文: docs/zh-CN/quickstart.md).
+    5. Stop the demo later:  cd deploy  &&  docker compose down
+
+HONEST NOTES
+  - The launchers are short, unsigned scripts. Open them in a text editor to see what they
+    do: they only create deploy/.env if missing, call "docker compose" inside deploy/ and
+    open the local browser page. Nothing is downloaded except the pinned Docker images.
+  - No account, no hosted service, no telemetry. Drafts only — Passmark never sends messages.
+  - Checksums for every release asset: SHA256SUMS.txt (next to the download). The copy inside
+    Passmark-v{{VERSION}}.zip covers the files inside that zip.
+  - Licence: MIT-NC (the MIT licence with a non-commercial clause) — see LICENSE.

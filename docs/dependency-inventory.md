@@ -20,13 +20,13 @@ Gate G0 evidence. Covers everything Passmark ships or pins: npm packages, the te
 | Module | Used by |
 |---|---|
 | `assert/strict` | `tests/unit` |
-| `child_process` | `scripts/package.mjs` |
-| `crypto` | `scripts/package.mjs` |
-| `fs` | `scripts/check-site.mjs`, `scripts/deps-inventory.mjs`, `scripts/generate-catalogue.mjs`, `scripts/n8n-code.mjs`, `scripts/package.mjs`, `scripts/secret-scan.mjs`, `scripts/smoke.mjs`, `scripts/validate.mjs`, `tests/e2e`, `tests/unit` |
+| `child_process` | `scripts/package-os.mjs`, `scripts/package.mjs` |
+| `crypto` | `scripts/package-os.mjs`, `scripts/package.mjs` |
+| `fs` | `scripts/check-site.mjs`, `scripts/deps-inventory.mjs`, `scripts/generate-catalogue.mjs`, `scripts/n8n-code.mjs`, `scripts/package-os.mjs`, `scripts/package.mjs`, `scripts/secret-scan.mjs`, `scripts/smoke.mjs`, `scripts/validate.mjs`, `tests/e2e`, `tests/unit` |
 | `fs/promises` | `tests/e2e` |
 | `http` | `tests/e2e` |
-| `os` | `scripts/package.mjs` |
-| `path` | `scripts/check-site.mjs`, `scripts/deps-inventory.mjs`, `scripts/generate-catalogue.mjs`, `scripts/package.mjs`, `scripts/secret-scan.mjs`, `tests/e2e` |
+| `os` | `scripts/package-os.mjs`, `scripts/package.mjs` |
+| `path` | `scripts/check-site.mjs`, `scripts/deps-inventory.mjs`, `scripts/generate-catalogue.mjs`, `scripts/package-os.mjs`, `scripts/package.mjs`, `scripts/secret-scan.mjs`, `tests/e2e` |
 | `test` | `tests/unit` |
 | `url` | `scripts/deps-inventory.mjs`, `scripts/secret-scan.mjs`, `tests/e2e` |
 
