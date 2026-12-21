@@ -35,8 +35,11 @@ services:
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
       N8N_DIAGNOSTICS_ENABLED: "false"
       N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
-      EXECUTIONS_DATA_PRUNE: "true"
-      EXECUTIONS_DATA_MAX_AGE: "168" # hours = 7 days (demo retention default)
+      # Retention defaults (v0.0.6): prune execution data after 7 days, bounded count. Override in deploy/.env;
+      # never set the age to -1 (unlimited) on a demo or pupil-data instance. See docs/en/recovery.md.
+      EXECUTIONS_DATA_PRUNE: "${EXECUTIONS_DATA_PRUNE:-true}"
+      EXECUTIONS_DATA_MAX_AGE: "${EXECUTIONS_DATA_MAX_AGE:-168}" # hours = 7 days (default; keep 1–720)
+      EXECUTIONS_DATA_PRUNE_MAX_COUNT: "${EXECUTIONS_DATA_PRUNE_MAX_COUNT:-10000}"
       PASSMARK_R13_WEBHOOK_SIGNATURE: "${PASSMARK_R13_WEBHOOK_SIGNATURE:-}"
       GENERIC_TIMEZONE: "${TZ:-Europe/London}"
       TZ: "${TZ:-Europe/London}"

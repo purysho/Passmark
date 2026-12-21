@@ -1,14 +1,17 @@
-# Passmark local demo & n8n runbook (v0.0.5)
+# Passmark local demo & n8n runbook (v0.0.6)
 
 This folder is the **loopback-only demo** for Passmark: a pinned n8n instance, PostgreSQL with the
 idempotency schema, and a tiny mock receiver. Nothing here is hosted or exposed beyond `127.0.0.1`.
 
-> **Honesty first.** The v0.0.5 build verified everything that can be checked without n8n: the
-> inlined Code-node JavaScript is executed by `tests/unit/n8n-code.test.js` (49/49 tests), the
-> exports pass `validate`, and the images are pinned by real Docker Hub digests. **Importing the
-> exports into a clean n8n instance has not been run by the build** — that is exactly what this
-> runbook produces (gates **G1** and **G3**). Record the result in `HANDOFF.md`; do not mark G1/G3
-> done until you have run these steps yourself.
+> **Honesty first.** The v0.0.6 build verified everything that can be checked without n8n: the
+> inlined Code-node JavaScript is executed by `tests/unit/n8n-code.test.js`, security and recovery
+> helpers by `tests/unit/security.test.js` (63/63 tests in total), the exports pass `validate` and
+> `npm run secret-scan`, the dependency inventory matches (`npm run audit:deps -- --check`), and the
+> images are pinned by real Docker Hub digests. **Importing the exports into a clean n8n instance
+> has not been run by the build** — that is exactly what this runbook produces (gates **G1** and
+> **G3**), and it is how the v0.0.6 retention settings were checked. Record the result, with the
+> date and `n8n --version`, in `HANDOFF.md`; do not mark G1/G3 done until you have run these steps
+> yourself.
 
 ## Files
 
@@ -28,6 +31,12 @@ cp deploy/env.example deploy/.env
 #   N8N_ENCRYPTION_KEY=<openssl rand -hex 32>   (keep separate from backups)
 #   PASSMARK_R13_WEBHOOK_SIGNATURE=<openssl rand -hex 32>   (optional; empty = R13 fails closed)
 ```
+
+Retention is on by default (v0.0.6): `EXECUTIONS_DATA_PRUNE=true`, `EXECUTIONS_DATA_MAX_AGE=168`
+(7 days), `EXECUTIONS_DATA_PRUNE_MAX_COUNT=10000`. Leave the age between 1 and 720 hours — `-1`
+means "keep forever" and is not recommended on any instance that sees pupil data. Change the values
+in `deploy/.env` and run `docker compose up -d` to apply. Full policy, dead-letter replay and
+uncertain-outcome procedures: `docs/en/recovery.md` (中文: `docs/zh-CN/recovery.md`).
 
 ## 2. Start (pinned images, loopback only)
 
@@ -75,7 +84,7 @@ replace the manual trigger's output by pinning this JSON (or edit `Validate enve
 paste the contents of `workflows/R05/fixture.json` as the trigger item JSON and execute again.
 Expected final item (Build result node):
 
-- `status: "succeeded"`, `version: "0.0.5"`
+- `status: "succeeded"`, `version: "0.0.6"`
 - `result.valid.length === 2`, `result.issues` codes `SCORE_OUT_OF_RANGE` (row 2) and `BLANK_ID` (row 3)
 - matches `workflows/R05/expected.json` semantically
 
@@ -153,11 +162,27 @@ same key inserts nothing. The claim/approve/finalise statements are at the botto
 `migrations/001_passmark_runs.sql`. Wiring those statements into a Postgres node is left to you —
 the exports do not ship a Postgres node or credentials.
 
+## 7b. Check retention on the live instance (G3 evidence)
+
+```bash
+docker compose exec -T n8n printenv EXECUTIONS_DATA_PRUNE EXECUTIONS_DATA_MAX_AGE EXECUTIONS_DATA_PRUNE_MAX_COUNT
+# expect: true / 168 / 10000 (or the values you set in deploy/.env)
+docker compose exec -T postgres psql -U n8n -d n8n -c 'SELECT status, count(*) FROM passmark.runs GROUP BY status;'
+docker compose exec -T postgres psql -U n8n -d n8n -c 'SELECT id, workflow_id, error_code, created_at FROM passmark.dead_letter ORDER BY id DESC LIMIT 5;'
+```
+
+Expected: pruning is enabled with a bounded age, `passmark.runs` shows the run statuses you created,
+and `passmark.dead_letter` holds no names, message text or keys. n8n prunes on its own schedule, so
+old executions may take a while to disappear — note what you observed rather than assuming. For a
+deliberate failure record, use the shared error workflow output (runId/workflowId/errorCode only)
+and insert it as shown in `docs/en/recovery.md` §2.
+
 ## 8. Record the evidence
 
 Edit `HANDOFF.md` → gates table: set **G1** and **G3** to PASS with the date, the `n8n --version`
 output, and any deviation from the expectations above. If something failed, write what failed —
-an honest PENDING is better than an unverified PASS.
+an honest PENDING is better than an unverified PASS. Keep any evidence rows that are already there
+when you merge a new drop.
 
 ## 9. Stop / clean up
 

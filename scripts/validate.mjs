@@ -41,7 +41,7 @@ for(const id of dirs){
   }
   for(const s of ["input.schema.json","output.schema.json"]) if(!JSON.parse(readFileSync(`workflows/${id}/${s}`,"utf8")).$schema)bad(`${id}/${s} no $schema`);
 }
-for(const f of ["shared/schemas/run-envelope.json","shared/error-workflow.json","deploy/compose.yaml","deploy/env.example","deploy/migrations/001_passmark_runs.sql","deploy/mock-receiver/mock_receiver.py","deploy/mock-receiver/Dockerfile","deploy/README.md","docs/en/n8n-runbook.md","docs/zh-CN/n8n-runbook.md"])
+for(const f of ["shared/schemas/run-envelope.json","shared/error-workflow.json","deploy/compose.yaml","deploy/env.example","deploy/migrations/001_passmark_runs.sql","deploy/mock-receiver/mock_receiver.py","deploy/mock-receiver/Dockerfile","deploy/README.md","docs/en/n8n-runbook.md","docs/zh-CN/n8n-runbook.md","docs/en/threat-model.md","docs/en/recovery.md","docs/zh-CN/recovery.md","docs/dependency-inventory.md","scripts/secret-scan.mjs","scripts/deps-inventory.mjs","tests/unit/security.test.js"])
   if(!existsSync(f))bad(`missing ${f}`);
 // deploy assets: every image pinned by digest, no :latest, default credentials absent from .env.example
 const compose=readFileSync("deploy/compose.yaml","utf8");
@@ -57,5 +57,28 @@ const sql=readFileSync("deploy/migrations/001_passmark_runs.sql","utf8");
 if(!/UNIQUE\s*\(tenant_id,\s*workflow_id,\s*idempotency_key\)/.test(sql))bad("migration lacks the idempotency unique key");
 if(!/CREATE TABLE IF NOT EXISTS passmark\.runs/.test(sql))bad("migration lacks passmark.runs");
 if(!existsSync("tests/unit/n8n-code.test.js"))bad("missing tests/unit/n8n-code.test.js");
-console.log(fail?`${fail} validation problem(s)`:`✓ validate: 15 workflows (generated Code nodes, approval gates, no credentials), deploy assets digest-pinned, migration + tests present`);
+// v0.0.6 — G0: zero npm dependencies (inventory is built-ins + pinned images only).
+const pkg=JSON.parse(readFileSync("package.json","utf8"));
+for(const k of ["dependencies","devDependencies","optionalDependencies","peerDependencies"])
+  if(Object.keys(pkg[k]||{}).length)bad(`package.json must have no ${k} (G0 inventory: Node.js built-ins only)`);
+// v0.0.6 — retention defaults: prune on, age bounded 1..720 hours (never -1), bounded execution count.
+const prune=/EXECUTIONS_DATA_PRUNE:\s*"\$\{EXECUTIONS_DATA_PRUNE:-(\w+)\}"/.exec(compose);
+if(!prune||prune[1]!=="true")bad("compose must default EXECUTIONS_DATA_PRUNE to true");
+const age=/EXECUTIONS_DATA_MAX_AGE:\s*"\$\{EXECUTIONS_DATA_MAX_AGE:-(-?\d+)\}"/.exec(compose);
+const ageHours=age?Number(age[1]):NaN;
+if(!(ageHours>=1&&ageHours<=720))bad("compose must default EXECUTIONS_DATA_MAX_AGE to a bounded value between 1 and 720 hours");
+const kept=/EXECUTIONS_DATA_PRUNE_MAX_COUNT:\s*"\$\{EXECUTIONS_DATA_PRUNE_MAX_COUNT:-(\d+)\}"/.exec(compose);
+if(!kept||Number(kept[1])<1||Number(kept[1])>1000000)bad("compose must default EXECUTIONS_DATA_PRUNE_MAX_COUNT to a bounded count");
+const envExample=readFileSync("deploy/env.example","utf8");
+for(const v of ["EXECUTIONS_DATA_PRUNE","EXECUTIONS_DATA_MAX_AGE","EXECUTIONS_DATA_PRUNE_MAX_COUNT"])
+  if(!new RegExp("^"+v+"=","m").test(envExample))bad(`deploy/env.example does not document ${v}`);
+// v0.0.6 — shared error workflow: sanitised metadata only (runId / workflowId / errorCode).
+const errWf=JSON.parse(readFileSync("shared/error-workflow.json","utf8"));
+const errCode=errWf.nodes?.find(n=>n.type==="n8n-nodes-base.code")?.parameters?.jsCode||"";
+try{
+  const out=new Function("items",errCode)([{json:{runId:"r1",workflowId:"R05",errorCode:"X",student_name:"Pupil A",message:"secret body",password:"hunter2",token:"abc"}}]);
+  const keys=Object.keys(out?.[0]?.json||{}).sort().join(",");
+  if(keys!=="errorCode,runId,workflowId")bad(`shared/error-workflow.json output keys must be errorCode,runId,workflowId (got ${keys})`);
+}catch(e){bad(`shared/error-workflow.json Code node failed to run: ${e.message}`);}
+console.log(fail?`${fail} validation problem(s)`:`✓ validate: 15 workflows (generated Code nodes, approval gates, no credentials), deploy assets digest-pinned, retention defaults bounded, error workflow sanitised, zero npm dependencies, migration + recovery docs present`);
 process.exit(fail?1:0);

@@ -27,4 +27,13 @@ R13 只从环境变量 `PASSMARK_R13_WEBHOOK_SIGNATURE` 读取 HMAC 密钥（演
 
 请把 G1/G3 的结果记录到 `HANDOFF.md`。
 
+## 出错时怎么办（v0.0.6）
+
+- **数据保留：** 执行数据默认 7 天后清理（`EXECUTIONS_DATA_PRUNE=true`、`EXECUTIONS_DATA_MAX_AGE=168`、`EXECUTIONS_DATA_PRUNE_MAX_COUNT=10000`；可在 `deploy/.env` 中覆盖，保留时长请保持在 1–720 小时）。
+- **结果不确定：** 超时、网络错误、5xx 或无法分类的结果一律为 `uncertain`，绝不视为 `succeeded`。`shared/code/ops.mjs` 中的 `planRetry` / `reconcileOutcome` 会先按幂等键向目标对账，再决定是否重试（最多 3 次、有上限的退避、遵守 `Retry-After`；4xx、认证与校验失败绝不重试）。
+- **死信：** `passmark.dead_letter` 只保存脱敏元数据（`runId`、`workflowId`、`errorCode`、`detail`）。重放时从最后一个可用检查点出发、使用**新的**幂等键，并重新经过审批门。
+- **自己接入的连接器：** 任何出站请求或日志输出前，先调用 `checkOutboundUrl`（SSRF 防护）与 `redactSecrets`。
+
+完整步骤见[恢复手册](recovery.md)；威胁模型（英文）见 [`docs/en/threat-model.md`](../en/threat-model.md)。
+
 English version: `docs/en/n8n-runbook.md`.

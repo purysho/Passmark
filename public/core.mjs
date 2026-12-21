@@ -76,7 +76,10 @@ export function sanitizeFilename(name){
   const base=String(name).replace(/[\\/]+/g,"_").replace(/\.\./g,"_").replace(/[^\w.\- ]/g,"_").trim();
   return base||"unnamed";
 }
-export function isPathInside(root,target){ // lexical check; n8n side must also resolve symlinks
-  const r=root.replace(/\/+$/,""),t=target.replace(/\/+$/,"");
+export function isPathInside(root,target){ // lexical only; rejects ".." segments and NUL bytes; n8n side must also resolve symlinks
+  const clean=(p)=>String(p??"").replace(/\\/g,"/");
+  const r=clean(root).replace(/\/+$/,""),t=clean(target).replace(/\/+$/,"");
+  if(!r||r.includes("\0")||t.includes("\0"))return false;
+  if(r.split("/").includes("..")||t.split("/").includes(".."))return false;
   return t===r||t.startsWith(r+"/");
 }

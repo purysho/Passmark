@@ -1,7 +1,7 @@
 {
   "id": "R09",
   "name": "Resource backup",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "trigger": "scheduled",
   "approval": "none (copy-verified)",
   "sensitivity": "internal",

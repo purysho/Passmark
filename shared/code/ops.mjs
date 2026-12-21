@@ -390,3 +390,156 @@ export function workloadReport(input = {}) {
     note: "Aggregate workload by week and category only. Owner/staff identifiers are ignored; no individual or staff ranking is produced.",
   };
 }
+
+/* ---------------- Outbound connector guards (G4: SSRF, secret redaction) ---------------- */
+
+const ipv4 = (h) => {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (!m) return null;
+  const o = m.slice(1).map(Number);
+  return o.every((n) => n <= 255) ? o : null;
+};
+// Non-public IPv4: this-network, private, CGNAT, loopback, link-local (cloud metadata),
+// IETF protocol, documentation/benchmark ranges, multicast and reserved.
+const blocked4 = ([a, b, c]) =>
+  a === 0 || a === 10 || a === 127 || a >= 224 ||
+  (a === 100 && b >= 64 && b <= 127) ||
+  (a === 169 && b === 254) ||
+  (a === 172 && b >= 16 && b <= 31) ||
+  (a === 192 && b === 168) ||
+  (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+  (a === 198 && (b === 18 || b === 19)) ||
+  (a === 198 && b === 51 && c === 100) ||
+  (a === 203 && b === 0 && c === 113);
+
+function ipv6Groups(input) {
+  let s = str(input).toLowerCase().replace(/%.*$/, "");
+  if (!s.includes(":")) return null;
+  const dotted = /(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(s);
+  if (dotted) {
+    const o = ipv4(dotted[1]);
+    if (!o) return null;
+    s = s.slice(0, -dotted[1].length) + ((o[0] << 8) | o[1]).toString(16) + ":" + ((o[2] << 8) | o[3]).toString(16);
+  }
+  const parts = s.split("::");
+  if (parts.length > 2) return null;
+  const a = parts[0] ? parts[0].split(":") : [], b = parts.length === 2 && parts[1] ? parts[1].split(":") : [];
+  const cells = parts.length === 2 ? [...a, ...Array(8 - a.length - b.length).fill("0"), ...b] : a;
+  if (cells.length !== 8 || (parts.length === 2 && a.length + b.length > 7)) return null;
+  const out = [];
+  for (const c of cells) { if (!/^[0-9a-f]{1,4}$/.test(c)) return null; out.push(parseInt(c, 16)); }
+  return out;
+}
+// Non-public IPv6: unspecified, loopback, IPv4-compatible/mapped (classified as IPv4), NAT64,
+// 6to4, Teredo, documentation, link-local, site-local, unique-local and multicast.
+function blocked6(g) {
+  const [g0, g1, g2, g3, g4, g5, g6, g7] = g;
+  if (g0 === 0 && g1 === 0 && g2 === 0 && g3 === 0 && g4 === 0 && (g5 === 0 || g5 === 0xffff)) return blocked4([g6 >> 8, g6 & 255, g7 >> 8, g7 & 255]);
+  if (g0 === 0x64 && g1 === 0xff9b) return true;
+  if (g0 === 0x2002 || (g0 === 0x2001 && (g1 === 0x0000 || g1 === 0x0db8))) return true;
+  if ((g0 & 0xffc0) === 0xfe80 || (g0 & 0xffc0) === 0xfec0) return true;
+  if ((g0 & 0xfe00) === 0xfc00) return true;
+  return (g0 & 0xff00) === 0xff00;
+}
+
+// SSRF guard to call before ANY outbound connector request. Passmark ships no connector; this is
+// for the one you attach. It is lexical: https only, no embedded credentials, port + host
+// allowlist, and literal/resolved IP range checks. It does not resolve DNS — resolve the host,
+// pass resolvedIps, and re-run this for every redirect hop.
+export function checkOutboundUrl(raw, { allowedHosts = [], resolvedIps = [], allowedPorts = [443] } = {}) {
+  let u;
+  try { u = new URL(str(raw)); } catch (e) { return { ok: false, reasons: ["INVALID_URL"], host: "", url: "" }; }
+  const reasons = [];
+  if (u.protocol !== "https:") reasons.push("SCHEME_NOT_HTTPS");
+  if (u.username || u.password) reasons.push("EMBEDDED_CREDENTIALS");
+  const host = u.hostname.toLowerCase().replace(/^\[/, "").replace(/\]$/, "").replace(/\.+$/, "");
+  const port = u.port ? Number(u.port) : (u.protocol === "https:" ? 443 : 80);
+  if (u.protocol === "https:" && !arr(allowedPorts).map(Number).includes(port)) reasons.push("PORT_NOT_ALLOWED");
+  const allow = arr(allowedHosts).map(norm).filter(Boolean);
+  if (allow.length && !allow.includes(host)) reasons.push("HOST_NOT_ALLOWED");
+  const v4 = ipv4(host);
+  if (v4) { if (blocked4(v4)) reasons.push("PRIVATE_IP_LITERAL"); }
+  else if (host.includes(":")) { const g = ipv6Groups(host); if (!g || blocked6(g)) reasons.push("PRIVATE_IP_LITERAL"); }
+  else if (!host.includes(".") || /(^|\.)(localhost|local|internal|lan|home\.arpa)$/.test(host)) reasons.push("PRIVATE_HOST");
+  for (const ip of arr(resolvedIps)) {
+    const h = str(ip).toLowerCase().replace(/^\[/, "").replace(/\]$/, "").replace(/\.+$/, "").split("%")[0];
+    const a4 = ipv4(h);
+    if (a4) { if (blocked4(a4)) reasons.push("RESOLVED_TO_PRIVATE_RANGE"); continue; }
+    const g = ipv6Groups(h);
+    if (g) { if (blocked6(g)) reasons.push("RESOLVED_TO_PRIVATE_RANGE"); continue; }
+    reasons.push("INVALID_RESOLVED_IP");
+  }
+  const uniq = [...new Set(reasons)];
+  return { ok: uniq.length === 0, reasons: uniq, host, url: u.href };
+}
+
+// Redact credentials before text (log lines, error messages, tickets) leaves your instance.
+export function redactSecrets(text) {
+  let n = 0; const bump = () => { n++; return "[redacted]"; };
+  let s = str(text);
+  s = s.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, bump);
+  s = s.replace(/([a-z][a-z0-9+.-]*:\/\/)([^/\s:@]+):([^/\s@]+)@/gi, (m, scheme) => { n++; return scheme + "[redacted]@"; });
+  s = s.replace(/\b(authorization\s*[:=]\s*)?(bearer|basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, (m, p, scheme) => { n++; return (p || "") + scheme + " [redacted]"; });
+  s = s.replace(/\b((?:api[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|client[_-]?secret|password|passwd|secret|token)\s*[:=]\s*)["']?([^\s"'&,;]{4,})["']?/gi, (m, key) => { n++; return key + "[redacted]"; });
+  s = s.replace(/\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,}|xox[baprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|npm_[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,})\b/g, bump);
+  return { text: s, count: n };
+}
+
+/* ---------------- Ambiguous external outcomes (G4: uncertain ≠ succeeded) ---------------- */
+
+// Retry policy for any external effect you attach after an approval: max 3 retries, bounded
+// exponential backoff with small jitter, honours Retry-After, never retries a definitive
+// 4xx/validation/auth failure, and requires reconciliation before retrying an ambiguous outcome.
+export const RETRY_POLICY = { maxRetries: 3, baseDelaySeconds: 2, maxDelaySeconds: 60 };
+
+const DEFINITIVE_4XX = [400, 401, 403, 404, 405, 409, 410, 413, 422];
+const NOT_PROCESSED = [408, 425, 429, 503];
+
+// outcome: {receiptId, statusCode, timedOut, networkError, validationFailed, authFailed,
+//           reconciled (true = lookup confirmed the effect was NOT applied; false/undefined = unknown),
+//           retryAfterSeconds, attempt (1-based)}
+// Returns {state: succeeded|failed|uncertain, action: none|retry|reconcile, delaySeconds, reason}.
+export function planRetry(outcome = {}, policy = {}) {
+  const { maxRetries, baseDelaySeconds, maxDelaySeconds, random } = { ...RETRY_POLICY, ...policy };
+  const o = outcome && typeof outcome === "object" ? outcome : {};
+  const attempt = Number.isFinite(+o.attempt) && +o.attempt >= 1 ? Math.floor(+o.attempt) : 1;
+  const max = Number.isFinite(+maxRetries) ? Math.max(0, Math.floor(+maxRetries)) : RETRY_POLICY.maxRetries;
+  const base = Number.isFinite(+baseDelaySeconds) ? Math.max(0, +baseDelaySeconds) : RETRY_POLICY.baseDelaySeconds;
+  const cap = Number.isFinite(+maxDelaySeconds) ? Math.max(base, +maxDelaySeconds) : RETRY_POLICY.maxDelaySeconds;
+  const rnd = typeof random === "function" ? random : Math.random;
+  const backoff = (n) => Math.min(cap, Math.round(base * Math.pow(2, n - 1) + Math.max(0, Math.min(1, +rnd() || 0)) * base));
+  if (str(o.receiptId).trim()) return { state: "succeeded", action: "none", delaySeconds: 0, reason: "RECEIPT_PRESENT" };
+  const code = Number(o.statusCode) || 0;
+  if (o.validationFailed === true || o.authFailed === true || DEFINITIVE_4XX.includes(code)) {
+    return { state: "failed", action: "none", delaySeconds: 0, reason: "DEFINITIVE_FAILURE_NO_RETRY" };
+  }
+  const retryAfter = Number(o.retryAfterSeconds);
+  const notProcessed = NOT_PROCESSED.includes(code);
+  const ambiguous = !notProcessed && (o.timedOut === true || o.networkError === true || code >= 500 || code === 0);
+  if (ambiguous) {
+    if (o.reconciled !== true) return { state: "uncertain", action: "reconcile", delaySeconds: 0, reason: "AMBIGUOUS_RECONCILE_BEFORE_RETRY" };
+    if (attempt > max) return { state: "uncertain", action: "none", delaySeconds: 0, reason: "RETRIES_EXHAUSTED_RECONCILE_MANUALLY" };
+    const wait = Number.isFinite(retryAfter) && retryAfter >= 0 ? Math.min(cap, Math.round(retryAfter)) : backoff(attempt);
+    return { state: "uncertain", action: "retry", delaySeconds: wait, reason: "AMBIGUOUS_CONFIRMED_NOT_APPLIED" };
+  }
+  if (!notProcessed) return { state: "uncertain", action: "reconcile", delaySeconds: 0, reason: "UNCLASSIFIED_OUTCOME_RECONCILE" };
+  if (attempt > max) return { state: "failed", action: "none", delaySeconds: 0, reason: "RETRIES_EXHAUSTED_NOT_APPLIED" };
+  const wait = code === 429 || code === 503
+    ? (Number.isFinite(retryAfter) && retryAfter >= 0 ? Math.min(cap, Math.round(retryAfter)) : backoff(attempt))
+    : backoff(attempt);
+  return { state: "failed", action: "retry", delaySeconds: wait, reason: "NOT_PROCESSED_RETRY_WITH_BACKOFF" };
+}
+
+// Ambiguous outcome (timeout / 5xx / network reset): look the effect up by idempotency key at the
+// destination BEFORE deciding. lookup() -> {found: true, receiptId} | {found: false}.
+export function reconcileOutcome(outcome = {}, lookup, policy = {}) {
+  const first = planRetry(outcome, policy);
+  if (first.action !== "reconcile" || typeof lookup !== "function") return first;
+  let found;
+  try { found = lookup() || {}; } catch (e) { return { state: "uncertain", action: "none", delaySeconds: 0, reason: "RECONCILIATION_FAILED", lookupError: str((e && e.message) || e) }; }
+  if (found.found === true && str(found.receiptId).trim()) {
+    return { state: "succeeded", action: "none", delaySeconds: 0, reason: "RECONCILED_EFFECT_ALREADY_APPLIED", receiptId: str(found.receiptId) };
+  }
+  if (found.found === true) return { state: "uncertain", action: "none", delaySeconds: 0, reason: "RECONCILED_WITHOUT_RECEIPT_MANUAL_REVIEW" };
+  return planRetry({ ...outcome, reconciled: true }, policy);
+}

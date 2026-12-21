@@ -1,7 +1,7 @@
 {
   "id": "R01",
   "name": "Resource organiser",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "trigger": "manual",
   "approval": "moves",
   "sensitivity": "internal",

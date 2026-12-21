@@ -1,7 +1,7 @@
 {
   "id": "R08",
   "name": "Assignment tracker",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "trigger": "scheduled",
   "approval": "none (report only)",
   "sensitivity": "personal",

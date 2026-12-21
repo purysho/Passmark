@@ -13,6 +13,8 @@ jobs:
       - run: npm test
       - run: npm run validate
       - run: npm run smoke
+      - run: npm run secret-scan
+      - run: npm run audit:deps -- --check
       - name: Mock receiver compiles (no bytecode in repo)
         run: python3 -c "import py_compile; py_compile.compile('deploy/mock-receiver/mock_receiver.py', cfile='/tmp/mock_receiver.pyc', doraise=True); print('mock_receiver.py OK')"
       - run: npm run package
@@ -26,7 +28,7 @@ jobs:
           z=zipfile.ZipFile(os.environ['ZIP']); n=z.namelist()
           assert z.testzip() is None
           assert not [x for x in n if any(s in x for s in ['node_modules','dist/','wrangler','freecode','.env']) or x.endswith('/.env')], 'forbidden in zip'
-          must=['workflows/R05/export.json','shared/code/core.mjs','SHA256SUMS.txt','HANDOFF.md','SECURITY.md','ROADMAP.md','CHANGELOG.md','LICENSE']
+          must=['workflows/R05/export.json','shared/code/core.mjs','SHA256SUMS.txt','HANDOFF.md','SECURITY.md','ROADMAP.md','CHANGELOG.md','LICENSE','docs/en/threat-model.md','docs/en/recovery.md','docs/zh-CN/recovery.md','docs/dependency-inventory.md','scripts/secret-scan.mjs','scripts/deps-inventory.mjs','tests/unit/security.test.js']
           assert not [m for m in must if m not in n and not any(x.endswith('/'+m) for x in n)], 'missing in zip'
           print('archive OK', len(n), 'entries')
           PY

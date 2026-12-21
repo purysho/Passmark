@@ -41,4 +41,21 @@ field allowlist, size cap, redaction; aggregate output only).
 
 Record your G1/G3 results in `HANDOFF.md`.
 
+## When something fails (v0.0.6)
+
+- **Retention:** execution data is pruned after 7 days by default (`EXECUTIONS_DATA_PRUNE=true`,
+  `EXECUTIONS_DATA_MAX_AGE=168`, `EXECUTIONS_DATA_PRUNE_MAX_COUNT=10000`; override in `deploy/.env`,
+  keep the age within 1–720 hours).
+- **Uncertain outcomes:** a timeout, network error, 5xx or unclassified result is `uncertain`, never
+  `succeeded`. The helpers `planRetry` / `reconcileOutcome` (`shared/code/ops.mjs`) reconcile by
+  idempotency key before any retry (max 3, bounded backoff, honouring `Retry-After`; 4xx, auth and
+  validation failures are never retried).
+- **Dead letters:** `passmark.dead_letter` holds sanitised metadata only (`runId`, `workflowId`,
+  `errorCode`, `detail`). Replay from the last good checkpoint with a **new** idempotency key and go
+  through the approval gate again.
+- **Connectors you attach:** call `checkOutboundUrl` (SSRF guard) and `redactSecrets` before any
+  outbound request or log line.
+
+Full procedures: [recovery.md](recovery.md) · [threat-model.md](threat-model.md).
+
 中文版见 `docs/zh-CN/n8n-runbook.md`。
