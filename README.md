@@ -75,3 +75,8 @@ Passmark workflows/code: **MIT-NC** — the MIT licence with a non-commercial re
 
 ## Release
 `docs/release.md`: tag `v1.0.0` (== package.json) publishes `Passmark-v1.0.0.zip`, `Passmark-Windows.zip`, `Passmark-macOS.tar.gz`, `Passmark-Linux.tar.gz` and `SHA256SUMS.txt`; manual dispatch builds artefacts only. Gate status and what remains owner-run: [HANDOFF.md](HANDOFF.md).
+
+<!-- purysho-education-collection -->
+## Purysho education collection
+
+Explore the [classroom tool catalogue](https://purysho.github.io/#tools) and [developer portfolio](https://github.com/purysho). Consult this repository's licence, release notes and limitations before deployment.
